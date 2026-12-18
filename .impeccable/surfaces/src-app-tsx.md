@@ -2,24 +2,22 @@
 version: 1
 slug: "src-app-tsx"
 primary_target: "src/App.tsx"
-related_targets: ["index.html"]
+related_targets: []
 ---
 
-Scope: the single page (index.html / src/App.tsx). Mode: Persuade.
-Audience: MDI students on phones. Job: learn what/when/what's on, get hyped, come back on unlock.
+Scope: the single page (src/App.tsx). Mode: Persuade.
+Audience: MDI students on phones. Job: see what MART Mela is and that it's locked until 17 Jan.
 
 ## Direction contract
 
-THESIS: The mela is a city at night and it is under lockdown: the page is a heist-game night map of a fairground with crime-scene tape across the gate. Refuses the fest-poster template (logo, date, a row of equal event cards).
+THESIS: The fest as a photoreal key-art collage (GTA VI style), every panel an event, the whole thing sealed behind police tape. Refuses the scroll-of-cards fest page and the cartoon illustration route (user rejected v1).
 
-OWN-WORLD: Indigo night ground (#150B33), marigold sodium light (#FFB627), rani pink (#FF2E88), peacock teal (#00B3A4), chalk (#FFF4E0). Big Shoulders Display Black for heist headlines, Bungee for marquee numerals, Barlow for reading. Bulb strings, striped stall awnings, crime-scene tape, wanted stars, a HUD that reads like a game.
+OWN-WORLD: Black gutters, real photos under one sunset grade (orange/magenta/teal), yellow police tape, red SEALED stamps, red/blue siren light, a sunset-gradient MELA wordmark in Big Shoulders Display.
 
-STORY: See the wheel turning behind taped-off gates and a countdown; know it's Sun 17 Jan, MDI Gurgaon; scroll through day stalls, roaming crew, night stage; leave wanting to come back on unlock day.
+STORY: Instantly see a packed fest (wheel, laser tag, paintball, bull, fire, VR, food...), read MART MELA, 17.01.2027, MDI Gurgaon and the countdown, understand it is all locked until then.
 
-FIRST VIEWPORT: Full-height night. Giant wheel right/back, large, turning. String lights swag across the top. "MART MELA" huge, left. Two crossed tape bands across the middle scrolling "LOCKDOWN". Countdown in marquee bulbs under the title with date/venue line. HUD: wanted stars top-right. Primary action: "See the lineup" scroll link.
+FIRST VIEWPORT: The whole page. 7x4 grid desktop / 3x6 phone, logo panel centre with padlock, wordmark, date+venue, countdown, one line. Tapes cross top and bottom bands, one steep tape on the left (desktop).
 
-FORM: pinned by user — "gta + carnival style. huge giant wheel rolling", "display a lockdown and countdown". seed: none (pinned)
-
-Signature interaction: the wheel spins with scroll velocity; each stall's own animation runs as it comes on screen.
+FORM: pinned by user — "gta vi. so very very realistic looking", "background should have at least half the events displayed creatively. and it should all be locked down", real photos. seed: none (pinned)
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
