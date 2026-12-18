@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mart-mela",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5179", "--strictPort"],
+      "cwd": "C:\\Users\\georg\\claude-hq\\forge\\products\\mart-mela",
+      "port": 5179
+    }
+  ]
+}
