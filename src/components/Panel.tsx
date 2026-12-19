@@ -1,16 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-export interface PanelData {
-  area: string
-  label: string
-  /** clip name in public/video (mp4 + jpg poster); panels without one use a photo */
+export interface ShotData {
+  /** clip name in public/video (mp4 + jpg poster); shots without one use a photo */
   video?: string
   /** has a lighter `<name>-sm.mp4` for phones */
   small?: boolean
   photo?: string
   focus?: string
-  sealed?: boolean
-  drift?: 'l' | 'r' | 'u' | 'd'
 }
 
 const base = import.meta.env.BASE_URL
@@ -21,54 +17,47 @@ function wantsVideo() {
 }
 
 /**
- * A key-art panel. Video panels show their poster frame first, load the clip only when the
- * panel is on screen, fade it in once it is actually playing, and pause it when it leaves.
+ * One shot in the panning reel. Shows its poster frame, loads the clip only as it nears the
+ * screen, fades it in once playing, and pauses it once it has drifted off.
  */
-export function Panel({ p, i }: { p: PanelData; i: number }) {
+export function Shot({ s }: { s: ShotData }) {
   const ref = useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = useState(false)
 
   useEffect(() => {
     const v = ref.current
-    if (!v || !p.video || !wantsVideo()) return
+    if (!v || !s.video || !wantsVideo()) return
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
         if (!v.src) {
           const phone = window.matchMedia('(max-width: 760px)').matches
-          v.src = `${base}video/${p.video}${p.small && phone ? '-sm' : ''}.mp4`
+          v.src = `${base}video/${s.video}${s.small && phone ? '-sm' : ''}.mp4`
         }
         v.play().catch(() => { /* autoplay refused: the poster stays */ })
       } else {
         v.pause()
       }
-    }, { threshold: 0.15 })
+    }, { rootMargin: '0px 40% 0px 40%' })
     io.observe(v)
     return () => io.disconnect()
-  }, [p.video, p.small])
+  }, [s.video, s.small])
 
-  const still = p.video ? `${base}video/${p.video}.jpg` : `${base}photos/${p.photo}.webp`
+  const still = s.video ? `${base}video/${s.video}.jpg` : `${base}photos/${s.photo}.webp`
 
   return (
-    <figure
-      className={`panel panel--${p.area}${p.video ? '' : ` drift-${p.drift ?? 'u'}`}${playing ? ' is-playing' : ''}`}
-      style={{ gridArea: p.area, ['--i' as string]: i }}
-    >
-      <img className="panel__still" src={still} alt="" decoding="async" style={{ objectPosition: p.focus }} />
-      {p.video && (
+    <div className={`shot${s.video ? '' : ' shot--still'}`}>
+      <img src={still} alt="" decoding="async" style={{ objectPosition: s.focus }} />
+      {s.video && (
         <video
           ref={ref}
-          className="panel__video"
           muted
           loop
           playsInline
           preload="none"
           aria-hidden="true"
-          style={{ objectPosition: p.focus }}
-          onPlaying={() => setPlaying(true)}
+          style={{ objectPosition: s.focus }}
+          onPlaying={(e) => e.currentTarget.classList.add('is-playing')}
         />
       )}
-      <figcaption className="panel__label">{p.label}</figcaption>
-      {p.sealed && <span className="stamp" aria-hidden="true">Sealed</span>}
-    </figure>
+    </div>
   )
 }

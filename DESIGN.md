@@ -4,13 +4,10 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 
 ## Composition
 
-- Full-viewport grid of photo panels with thin black gutters (7 x 4 on desktop, 3 x 6 on phones). The logo panel sits in the middle; every other panel is one event.
-- Panels: real photos, labelled bottom-left in Barlow Condensed caps. Some carry a red "SEALED" stamp.
-- Three police tapes cross the whole collage; red/blue siren light sweeps over everything; a vignette sits on top.
-
-## Photo grade
-
-`saturate(1.28) contrast(1.14) brightness(0.86)` on each photo, then a soft-light sunset wash (orange top, magenta middle, teal-blue shadow), then a lens falloff that darkens edges and the bottom. Every new photo goes through the same panel so the set stays consistent.
+- One continuous scene, no panels or gutters. Two full-width bands of footage (top and bottom, feathered into each other) track slowly left at different speeds; every clip crossfades into the next, so the fest reads as one panorama drifting past.
+- One grade over the whole scene: sunset soft-light wash, a dark well behind the title, lens falloff.
+- MART MELA sits on top, on fire: white-hot gradient letters, with a flame copy behind them smeared upward by animated SVG noise, and embers rising on a canvas. Facts, countdown and "Locked down until the day" sit under it.
+- Two police tapes cross the scene above and below the title; red/blue siren light sweeps over everything.
 
 ## Colour
 
@@ -30,9 +27,9 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 
 ## Motion
 
-Twelve panels are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
+Twelve shots are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
 
-Panels power on in sequence (dim to full, never hidden), tapes slap in, stamps thunk down, the padlock rattles every few seconds. Ambient: each photo drifts slowly in its own direction, tape text scrolls, sirens double-flash. Reduced motion: everything still, sirens at a faint steady glow.
+The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Ambient: bands track (150s / 190s per loop), stills breathe, flames lick, embers rise, tape text scrolls, sirens double-flash. Reduced motion: posters only, bands still, flames a static blur, no embers.
 
 ## Content rules
 
