@@ -16,9 +16,27 @@ import { FEST } from './data/events'
  */
 
 const BANDS: ShotData[][] = [
-  [{ video: 'wheel' }, { video: 'laser' }, { video: 'candy' }, { photo: 'bouncy' }, { video: 'vr', focus: '60% 40%' }],
-  [{ video: 'fire' }, { video: 'balloons' }, { photo: 'bull', focus: '50% 55%' }, { video: 'ps5' }, { video: 'food' }],
-  [{ video: 'paintball' }, { video: 'facepaint', focus: '50% 35%' }, { photo: 'sumo', focus: '50% 40%' }, { photo: 'fairnight' }, { video: 'fair' }],
+  [
+    { label: 'Giant Wheel', video: 'wheel' },
+    { label: 'Laser Tag', video: 'laser', focus: '50% 40%' },
+    { label: 'Candy Floss', video: 'candy', focus: '50% 45%' },
+    { label: 'Jungle Bouncy', video: 'bouncy' },
+    { label: 'VR Games', video: 'vr', focus: '60% 40%' },
+  ],
+  [
+    { label: 'Fire Act', video: 'fire' },
+    { label: 'Balloon Shooting', video: 'balloons' },
+    { label: 'Bull Ride', video: 'bull', focus: '50% 40%' },
+    { label: 'PS5', video: 'ps5', focus: '50% 55%' },
+    { label: 'Air Hockey', video: 'hockey' },
+  ],
+  [
+    { label: 'Paintball', video: 'paintball', focus: '50% 35%' },
+    { label: 'Face Paint', video: 'facepaint', focus: '50% 35%' },
+    { label: 'Sumo Fight', photo: 'sumo', focus: '50% 40%' },
+    { label: 'Food Stalls', video: 'food' },
+    { label: 'The Mela', video: 'fair' },
+  ],
 ]
 
 function Band({ shots, i }: { shots: ShotData[]; i: number }) {

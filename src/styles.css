@@ -113,6 +113,24 @@ p, h1, figure { margin: 0; }
     #fff1cf38 0, #fff1cf18 6vmax, transparent 11vmax, #05030a52 20vmax, #05030a6b 100%);
 }
 
+/* the beam names what it lands on: a ring and a tag, like a spotter calling it out */
+.search__tag {
+  position: absolute;
+  left: 6.5vmax;
+  top: 4.5vmax;
+  padding: 0.35em 0.6em 0.3em;
+  font: 600 clamp(0.85rem, 1.1vw, 1.05rem)/1 var(--cond);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--tape);
+  box-shadow: 0 6px 18px -6px #000;
+  opacity: 0;
+}
+.search__tag.is-on { animation: tag-in 0.35s var(--ease-out) both; }
+@keyframes tag-in { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
+
 /* ================= the title, burning ================= */
 
 .hero {

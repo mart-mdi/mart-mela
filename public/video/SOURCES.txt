@@ -1,13 +1,19 @@
-All clips: Mixkit, free Mixkit License (https://mixkit.co/license/#videoFree). Downloaded 19 Dec 2026 as placeholders until MART supplies its own.
-Each clip: https://assets.mixkit.co/videos/<id>/<id>-<360|720>.mp4 ; poster = Mixkit thumbnail of the same clip.
-wheel       32395  ferris wheel spinning at night (360)
-laser       50460  neon light, dark room
-paintball   49171  paintball players aiming
-fire        4555   fire jugglers on a beach at night (360)
+Placeholders until MART supplies its own footage. Downloaded 20 Dec 2026.
+
+Pexels (free Pexels License, https://www.pexels.com/license/), clip id -> https://www.pexels.com/video/<id>/
+laser       6498982   friends getting ready to play laser tag
+paintball   15449091  competitor at a paintball game
+bouncy      34631088  colourful inflatable slide and castle
+ps5         8128031   hands on a game controller
+facepaint   8384706   girl having her face painted
+bull        32036474  child riding a mechanical bull
+candy       41758993  cotton candy at a night market
+wheel       6890334   spinning ferris wheel
+balloons    39313972  man shooting at a carnival game booth
+hockey      7233523   friends playing air hockey
+
+Mixkit (free Mixkit License, https://mixkit.co/license/#videoFree), https://assets.mixkit.co/videos/<id>/<id>-360.mp4
+fire        4555   fire jugglers on a beach at night
 vr          52068  man in VR headset
-ps5         23501  hands on a game controller
-fair        4098   lit fairground ride at night
-candy       46454  couple eating candy floss
 food        31348  meat grilling on a street stall
-facepaint   45107  face being painted
-balloons    51544  balloons
+fair        4098   lit fairground ride at night

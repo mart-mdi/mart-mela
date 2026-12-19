@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 
 export interface ShotData {
+  /** event name, read out by the searchlight */
+  label: string
   /** clip name in public/video (mp4 + jpg poster); shots without one use a photo */
   video?: string
-  /** has a lighter `<name>-sm.mp4` for phones */
-  small?: boolean
   photo?: string
   focus?: string
 }
@@ -28,10 +28,7 @@ export function Shot({ s }: { s: ShotData }) {
     if (!v || !s.video || !wantsVideo()) return
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) {
-        if (!v.src) {
-          const phone = window.matchMedia('(max-width: 760px)').matches
-          v.src = `${base}video/${s.video}${s.small && phone ? '-sm' : ''}.mp4`
-        }
+        if (!v.src) v.src = `${base}video/${s.video}.mp4`
         v.play().catch(() => { /* autoplay refused: the poster stays */ })
       } else {
         v.pause()
@@ -39,12 +36,12 @@ export function Shot({ s }: { s: ShotData }) {
     }, { rootMargin: '0px 40% 0px 40%' })
     io.observe(v)
     return () => io.disconnect()
-  }, [s.video, s.small])
+  }, [s.video])
 
   const still = s.video ? `${base}video/${s.video}.jpg` : `${base}photos/${s.photo}.webp`
 
   return (
-    <div className={`shot${s.video ? '' : ' shot--still'}`}>
+    <div className={`shot${s.video ? '' : ' shot--still'}`} data-label={s.label}>
       <img src={still} alt="" decoding="async" style={{ objectPosition: s.focus }} />
       {s.video && (
         <video

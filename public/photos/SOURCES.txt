@@ -1,16 +1,3 @@
 All photos: Unsplash, free Unsplash License (https://unsplash.com/license). Downloaded 18 Dec 2026 as placeholders until MART supplies its own.
 Each file: https://images.unsplash.com/photo-<id>
-wheel       1717777525115-cc97d886add9   ferris wheel at night
-laser       1640861774479-cd6453479851   green laser in the dark
-paintball   1588432892836-99b9aa3feb8a   paintball player, paint splash
-bull        1539070519374-cd87b6cf7624   man riding mechanical bull
-bouncy      1753274864759-a15a45ecb424   bouncy castles, amusement park
 sumo        1574908445051-d9e0c2f4f763   sumo wrestlers
-fire        1657651474042-9dcdb476c0c0   fire breathing
-vr          1593508512255-86ab42a8e620   man in VR headset
-ps5         1612287230202-1ff1d85d1bdf   game controller, cyan/pink light
-balloons    1765980631160-5f10ba00b2c6   carnival game booth
-candy       1759974166601-0801712345ae   cotton candy being made
-facepaint   1616766098956-c81f12114571   rainbow face paint
-food        1514327567052-1eed4e4902c1   street food cart at night
-fairnight   1523113501336-6ea4a7d6660d   lit carnival at night

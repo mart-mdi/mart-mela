@@ -7,6 +7,7 @@ import { useEffect, useRef } from 'react'
  */
 export function Searchlight() {
   const ref = useRef<HTMLDivElement>(null)
+  const tagRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     const el = ref.current
@@ -20,8 +21,27 @@ export function Searchlight() {
     const onMove = (e: PointerEvent) => { px = e.clientX; py = e.clientY; lastMove = performance.now() }
     if (fine) window.addEventListener('pointermove', onMove)
 
+    // every few frames, read which event sits under the beam and name it
+    let frame = 0
+    let current = ''
+    const identify = () => {
+      const tag = tagRef.current
+      if (!tag) return
+      const hit = document.elementsFromPoint(x, y).find((n) => n instanceof HTMLElement && n.dataset.label) as HTMLElement | undefined
+      const name = hit?.dataset.label ?? ''
+      if (name === current) return
+      current = name
+      tag.classList.remove('is-on')
+      if (name) {
+        tag.textContent = name
+        void tag.offsetWidth
+        tag.classList.add('is-on')
+      }
+    }
+
     let raf = 0
     const tick = (now: number) => {
+      if (++frame % 12 === 0) identify()
       const w = window.innerWidth
       const h = window.innerHeight
       const s = now / 1000
@@ -40,7 +60,7 @@ export function Searchlight() {
 
   return (
     <div className="search" aria-hidden="true">
-      <div ref={ref} className="search__sheet"><span className="search__spot" /></div>
+      <div ref={ref} className="search__sheet"><span className="search__spot" /><span ref={tagRef} className="search__tag" /></div>
     </div>
   )
 }
