@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function useCountdown(targetIso: string) {
   const target = new Date(targetIso).getTime()
@@ -18,6 +18,18 @@ export function useCountdown(targetIso: string) {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+const DIGITS = '0123456789'.split('')
+
+/** One digit on a drum: the strip rolls to the new value instead of swapping text. */
+function Drum({ d }: { d: string }) {
+  return (
+    <span className="drum">
+      <span className="drum__strip" style={{ transform: `translateY(${-Number(d) * 10}%)` }}>
+        {DIGITS.map((n) => <span key={n}>{n}</span>)}
+      </span>
+    </span>
+  )
+}
 
 export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
   if (t.done) return <p className="count count--open" role="status">Lockdown lifted</p>
@@ -32,7 +44,7 @@ export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
       <p className="sr-only">Lockdown lifts in {t.days} days, {t.hours} hours and {t.mins} minutes.</p>
       {cells.map(([v, l]) => (
         <div className="count__cell" key={l} aria-hidden="true">
-          <span className="count__num">{v}</span>
+          <span className="count__num">{v.split('').map((d, i) => <Drum key={i} d={d} />)}</span>
           <span className="count__unit">{l}</span>
         </div>
       ))}
@@ -42,10 +54,19 @@ export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
 
 const TAPE = 'POLICE LINE — DO NOT CROSS — MART MELA — LOCKDOWN — 17.01.27 — '
 
+/** Police tape. Poke it and it twangs. */
 export function Tape({ className, reverse }: { className: string; reverse?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null)
   const run = TAPE.repeat(6)
+  const twang = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ref.current?.animate(
+      [{ scale: '1 1' }, { scale: '1 1.5' }, { scale: '1 0.75' }, { scale: '1 1.18' }, { scale: '1 0.94' }, { scale: '1 1' }],
+      { duration: 650, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    )
+  }
   return (
-    <div className={`tape ${className}${reverse ? ' tape--rev' : ''}`} aria-hidden="true">
+    <div ref={ref} className={`tape ${className}${reverse ? ' tape--rev' : ''}`} aria-hidden="true" onPointerDown={twang}>
       <div className="tape__track"><span>{run}</span><span>{run}</span></div>
     </div>
   )

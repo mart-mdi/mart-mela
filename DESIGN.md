@@ -4,10 +4,14 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 
 ## Composition
 
-- One continuous scene, no panels or gutters. Two full-width bands of footage (top and bottom, feathered into each other) track slowly left at different speeds; every clip crossfades into the next, so the fest reads as one panorama drifting past.
-- One grade over the whole scene: sunset soft-light wash, a dark well behind the title, lens falloff.
-- MART MELA sits on top, on fire: white-hot gradient letters, with a flame copy behind them smeared upward by animated SVG noise, and embers rising on a canvas. Facts, countdown and "Locked down until the day" sit under it.
-- Two police tapes cross the scene above and below the title; red/blue siren light sweeps over everything.
+- One frame holds the whole fest: three bands of footage (about 12 events visible at once), feathered into each other and drifting slowly (top and bottom left, middle right) under one grade.
+- A helicopter searchlight roams the scene (follows the cursor on desktop); a CCTV overlay frames it: viewfinder corners, REC + camera id, live IST clock, five threat stars, STATUS SEALED.
+- MART MELA burns on top: WebGL shader draws the letters as molten metal and grows flames off them (mask of the DOM title, noise sampled below each pixel). Fallback without WebGL: CSS gradient letters + SVG-noise flame copy. Embers rise on a canvas.
+- Three police tapes (two full width, one corner diagonal on desktop) flutter and twang when poked. Countdown digits roll on drums.
+
+## Opening (about 3.5s, CSS timeline)
+
+Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene powers on with a flicker, tapes slam in one by one, a red LOCKDOWN stamp hits with a screen shake and fades, the title ignites, then the facts, countdown and stars arrive.
 
 ## Colour
 

@@ -1,4 +1,4 @@
-/* ============ MART Mela — one burning scene under lockdown ============ */
+/* ============ MART Mela — the fest under lockdown, title on fire ============ */
 
 :root {
   --black: #07050c;
@@ -30,7 +30,7 @@ body { color: var(--chalk); font: 400 1rem/1.5 var(--body); -webkit-font-smoothi
 p, h1, figure { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------------- the scene: one panorama drifting past ---------------- */
+/* ================= the scene: the whole fest in one frame ================= */
 
 .stage {
   position: relative;
@@ -38,20 +38,27 @@ p, h1, figure { margin: 0; }
   overflow: hidden;
   isolation: isolate;
   background: var(--black);
-  --band-h: 58svh;
-  --shot-w: calc(var(--band-h) * 1.62);
-  --overlap: calc(var(--shot-w) * 0.3);
+  --band-h: 40svh;
+  --shot-w: calc(var(--band-h) * 1.5);
+  --overlap: calc(var(--shot-w) * 0.28);
 }
 
-.world { position: absolute; inset: 0; animation: power-on 2.4s var(--ease-out) both; }
+.world {
+  position: absolute;
+  inset: 0;
+  animation: power-on 2s var(--ease-out) 0.5s both, shake 0.5s linear 2.05s;
+}
 
+/* three bands, each feathered into its neighbour so the edges never show */
 .band { position: absolute; left: 0; right: 0; height: var(--band-h); overflow: hidden; }
-.band--top { top: 0; mask-image: linear-gradient(180deg, #000 72%, transparent); }
-.band--bottom { bottom: 0; mask-image: linear-gradient(0deg, #000 72%, transparent); }
+.band--0 { top: 0; mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.band--1 { top: calc(50svh - var(--band-h) / 2); mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+.band--2 { bottom: 0; mask-image: linear-gradient(0deg, #000 70%, transparent); }
 
-/* every shot fades in over the one before it, so neighbours crossfade into a single strip */
-.band__track { display: flex; width: max-content; height: 100%; animation: track 150s linear infinite; }
-.band--bottom .band__track { animation-duration: 190s; animation-delay: -60s; }
+/* every shot fades in over the one before it, so neighbours crossfade */
+.band__track { display: flex; width: max-content; height: 100%; animation: track 220s linear infinite; }
+.band--1 .band__track { animation-duration: 260s; animation-direction: reverse; }
+.band--2 .band__track { animation-duration: 200s; animation-delay: -70s; }
 
 .shot {
   position: relative;
@@ -59,7 +66,7 @@ p, h1, figure { margin: 0; }
   width: var(--shot-w);
   height: 100%;
   margin-left: calc(-1 * var(--overlap));
-  mask-image: linear-gradient(90deg, transparent, #000 30%);
+  mask-image: linear-gradient(90deg, transparent, #000 28%);
 }
 .shot img, .shot video {
   position: absolute;
@@ -67,7 +74,7 @@ p, h1, figure { margin: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: saturate(1.3) contrast(1.15) brightness(0.8);
+  filter: saturate(1.3) contrast(1.15) brightness(0.85);
 }
 .shot video { opacity: 0; transition: opacity 0.9s var(--ease-out); }
 .shot video.is-playing { opacity: 1; }
@@ -79,9 +86,8 @@ p, h1, figure { margin: 0; }
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(60% 46% at 50% 50%, #07050cd9 0%, #07050c99 45%, transparent 80%),
-    radial-gradient(130% 100% at 50% 50%, transparent 55%, #07050ce6 100%),
-    linear-gradient(170deg, #ff8a3c40 0%, #ff4f8a26 45%, #1d4fa040 100%);
+    radial-gradient(52% 40% at 50% 50%, #07050cc7 0%, #07050c80 50%, transparent 85%),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, #07050ce6 100%);
 }
 .grade::after {
   content: '';
@@ -92,7 +98,22 @@ p, h1, figure { margin: 0; }
   opacity: 0.55;
 }
 
-/* ---------------- the title, on fire ---------------- */
+/* ================= helicopter searchlight ================= */
+
+.search { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; animation: fade-in 1.2s ease-out 1s both; }
+.search__sheet { position: absolute; left: 0; top: 0; will-change: transform; transform: translate3d(30vw, 30vh, 0); }
+.search__spot {
+  position: absolute;
+  width: 220vmax;
+  height: 220vmax;
+  left: -110vmax;
+  top: -110vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side,
+    #fff1cf2e 0, #fff1cf14 5vmax, transparent 9vmax, #05030a73 17vmax, #05030a9e 100%);
+}
+
+/* ================= the title, burning ================= */
 
 .hero {
   position: absolute;
@@ -104,11 +125,11 @@ p, h1, figure { margin: 0; }
   gap: clamp(0.5rem, 1.4vh, 1rem);
   text-align: center;
   padding: 1rem;
+  pointer-events: none;
 }
-.embers { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.hero__lock { width: 1.35em; margin-right: 0.6em; vertical-align: -0.3em; color: var(--tape); animation: lock-shake 4s ease-in-out 2.4s infinite; }
+.embers { position: absolute; inset: 0; width: 100%; height: 100%; animation: fade-in 1.5s ease-out 3.1s both; }
 
-.title {
+.fire {
   position: relative;
   display: grid;
   margin: 0;
@@ -116,29 +137,38 @@ p, h1, figure { margin: 0; }
   text-transform: uppercase;
   letter-spacing: -0.005em;
   white-space: nowrap;
+  animation: fade-in 0.8s ease-out 0.9s both;
 }
-.title__fire, .title__core { grid-area: 1 / 1; }
-/* the flames: the word itself, smeared upward by animated noise */
-.title__fire {
+.fire__flame, .fire__core { grid-area: 1 / 1; }
+/* WebGL flames: the canvas reaches well above the letters for the fire to climb into */
+.fire__gl { position: absolute; left: -10%; width: 120%; top: -85%; height: 200%; mix-blend-mode: screen; }
+.fire.is-gl .fire__flame { display: none; }
+.fire.is-gl .fire__core { color: transparent; background: none; filter: none; animation: none; }
+
+/* fallback (no WebGL / reduced motion): the word smeared upward by an SVG noise filter */
+.fire__flame {
   color: #ff8a1f;
   text-shadow: 0 -0.05em 0.05em #ffb02e, 0 -0.12em 0.12em #ff5a00, 0 -0.22em 0.2em #ff3000cc, 0 -0.34em 0.3em #c01a0066;
   transform: scaleY(1.3);
   transform-origin: 50% 100%;
   filter: url(#flame) brightness(1.15);
   mix-blend-mode: screen;
-  animation: flicker 2.8s steps(1) infinite;
 }
-/* the letters: white-hot at the base, burning to red at the crown */
-.title__core {
+.fire__core {
   background: linear-gradient(0deg, #fff6d6 0%, #ffd54a 28%, #ff8a1f 58%, #e8301c 88%, #9e1410 100%);
   background-size: 100% 160%;
   background-position: 50% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 0.18em #ff5a1a99) drop-shadow(0 0.04em 0.02em #3a0a00);
+  filter: drop-shadow(0 0 0.18em #ff5a1a99);
   animation: heat 3.2s ease-in-out infinite alternate;
 }
+
+.hero__facts, .count, .hero__note { animation: rise 0.7s var(--ease-out) both; }
+.hero__facts { animation-delay: 3.1s; }
+.count { animation-delay: 3.2s; }
+.hero__note { animation-delay: 3.3s; }
 
 .hero__facts {
   position: relative;
@@ -152,14 +182,26 @@ p, h1, figure { margin: 0; }
 }
 .hero__facts span + span { padding-left: 1rem; border-left: 2px solid #ffffff50; }
 
+/* countdown on rolling drums */
 .count { position: relative; display: flex; gap: clamp(0.9rem, 2.2vw, 2.2rem); margin-top: clamp(0.2rem, 1vh, 0.8rem); }
 .count__cell { display: grid; justify-items: center; }
-.count__num { font: 700 min(4.4vw, 7.5vh, 4.6rem)/1 var(--display); font-variant-numeric: tabular-nums; color: var(--chalk); min-width: 2ch; text-shadow: 0 2px 18px #000; }
+.count__num {
+  display: flex;
+  font: 700 min(4.4vw, 7.5vh, 4.6rem)/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--chalk);
+  text-shadow: 0 2px 18px #000;
+}
+.drum { display: block; height: 1em; overflow: hidden; }
+.drum__strip { display: flex; flex-direction: column; transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.drum__strip span { display: block; height: 1em; line-height: 1; }
 .count__unit { font: 600 0.72rem/1 var(--cond); letter-spacing: 0.24em; text-transform: uppercase; color: var(--chalk-dim); margin-top: 0.35rem; }
 .count--open { font: 900 clamp(1.6rem, 3vw, 2.6rem)/1 var(--display); text-transform: uppercase; color: var(--sun-1); }
-.hero__note { position: relative; display: flex; align-items: center; font: 600 clamp(0.8rem, 1vw, 0.95rem)/1 var(--cond); letter-spacing: 0.28em; text-transform: uppercase; color: var(--tape); }
 
-/* ---------------- police tape ---------------- */
+.hero__note { position: relative; display: flex; align-items: center; font: 600 clamp(0.8rem, 1vw, 0.95rem)/1 var(--cond); letter-spacing: 0.28em; text-transform: uppercase; color: var(--tape); }
+.hero__lock { width: 1.35em; margin-right: 0.6em; color: var(--tape); animation: lock-shake 4s ease-in-out 4s infinite; }
+
+/* ================= police tape ================= */
 
 .tape {
   position: absolute;
@@ -170,10 +212,13 @@ p, h1, figure { margin: 0; }
   background: var(--tape);
   box-shadow: 0 10px 26px -6px #000d, inset 0 2px 0 #fff6, inset 0 -2px 0 #0003;
   overflow: hidden;
-  animation: slap 0.6s var(--ease-out) both;
+  cursor: grab;
+  touch-action: manipulation;
+  animation: tape-in 0.5s cubic-bezier(0.2, 1.3, 0.5, 1) both, flutter 3.4s ease-in-out infinite;
 }
-.tape--a { top: 11%; rotate: -6deg; animation-delay: 0.9s; }
-.tape--b { top: auto; bottom: 12%; rotate: 4deg; animation-delay: 1.05s; }
+.tape--a { top: 13%; rotate: -5deg; animation-delay: 1.3s, 1.8s; }
+.tape--b { top: auto; bottom: 12%; rotate: 4deg; animation-delay: 1.5s, 2.3s; }
+.tape--c { top: auto; bottom: 25%; left: -8%; width: 44%; rotate: 31deg; animation-delay: 1.7s, 2.9s; }
 .tape__track { display: flex; width: max-content; animation: tape 48s linear infinite; }
 .tape--rev .tape__track { animation-direction: reverse; animation-duration: 54s; }
 .tape__track span {
@@ -184,42 +229,134 @@ p, h1, figure { margin: 0; }
   white-space: pre;
 }
 
-/* ---------------- police lights + lens ---------------- */
+/* ================= opening: radio call, LOCKDOWN stamp ================= */
 
-.siren { position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: screen; }
+.radio {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 9;
+  translate: -50% -50%;
+  font: 600 clamp(0.85rem, 1.3vw, 1.15rem)/1 var(--cond);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--chalk);
+  white-space: nowrap;
+  opacity: 0;
+  animation: radio 1.9s linear 0.15s both;
+  pointer-events: none;
+}
+
+.slam { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; pointer-events: none; }
+.slam span {
+  font: 900 min(15vw, 22vh, 13rem)/0.9 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--stamp);
+  padding: 0.04em 0.22em 0;
+  border: 0.06em solid var(--stamp);
+  border-radius: 0.06em;
+  background: #07050c99;
+  rotate: -8deg;
+  opacity: 0;
+  animation: stamp 1.5s var(--ease-out) 1.95s both;
+}
+
+/* ================= CCTV overlay ================= */
+
+.hud {
+  position: absolute;
+  inset: clamp(10px, 2vw, 24px);
+  z-index: 8;
+  pointer-events: none;
+  font: 600 clamp(0.68rem, 0.85vw, 0.85rem)/1 var(--cond);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff6ecd9;
+  text-shadow: 0 1px 6px #000;
+}
+.hud__corner { position: absolute; width: clamp(18px, 2.4vw, 34px); aspect-ratio: 1; border: 2px solid #fff6ecb3; animation: fade-in 0.4s ease-out 0.3s both; }
+.hud__corner--tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.hud__corner--tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.hud__corner--bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.hud__corner--br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.hud__rec, .hud__stars, .hud__clock, .hud__status { position: absolute; animation: fade-in 0.4s ease-out 0.5s both; }
+.hud__rec { left: 2.6em; top: 0.9em; display: flex; align-items: center; gap: 0.6em; }
+.hud__dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--stamp); box-shadow: 0 0 10px var(--stamp); animation: blink 1s steps(1) infinite; }
+.hud__cam { color: #fff6ec99; margin-left: 0.6em; }
+.hud__clock { left: 2.6em; bottom: 0.9em; font-variant-numeric: tabular-nums; }
+.hud__status { right: 2.6em; bottom: 0.9em; }
+.hud__status b { color: var(--stamp); font-weight: 600; animation: blink 1.4s steps(1) infinite; }
+
+/* threat stars: they fill one by one once the lockdown lands, then flash */
+.hud__stars { right: 2.4em; top: 0.55em; display: flex; gap: 0.35em; }
+.hud__stars span { width: clamp(16px, 1.6vw, 22px); }
+.hud__stars svg { display: block; fill: transparent; stroke: #fff6ecb3; stroke-width: 1.6; }
+.hud__stars span svg { animation: star-on 0.35s var(--ease-out) both, star-flash 1.2s steps(1) infinite; animation-delay: calc(3.6s + var(--s) * 0.18s), calc(4.8s + var(--s) * 0.18s); }
+
+/* ================= police lights ================= */
+
+.siren { position: absolute; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: screen; }
 .siren span { position: absolute; inset: 0; opacity: 0; }
 .siren__red { background: radial-gradient(55% 70% at 0% 0%, #ff1e3c88, transparent 70%); animation: siren-red 1.6s linear infinite; }
 .siren__blue { background: radial-gradient(55% 70% at 100% 0%, #1e6bff88, transparent 70%); animation: siren-blue 1.6s linear infinite; }
 
-
-/* ---------------- phone: portrait key art ---------------- */
+/* ================= phone: portrait ================= */
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .stage { --band-h: 56svh; --shot-w: calc(var(--band-h) * 1.25); }
-  .title { font-size: min(36vw, 19vh); line-height: 0.82; }
-  .title .w { display: block; }
+  .stage { --band-h: 38svh; --shot-w: calc(var(--band-h) * 1.05); }
+  .fire { font-size: min(36vw, 19vh); line-height: 0.82; }
+  .fire__core > span, .fire__flame > span { display: block; }
+  .fire__gl { top: -55%; height: 160%; }
   .count__num { font-size: clamp(2.2rem, 11vw, 3rem); }
   .hero__facts { font-size: 0.95rem; letter-spacing: 0.16em; }
-  .tape--a { top: 8%; }
-  .tape--b { bottom: 9%; }
+  .tape--a { top: 9%; }
+  .tape--b { bottom: 10%; }
+  .tape--c { display: none; }
+  .hud__cam, .hud__status { display: none; }
+  .radio { font-size: 0.72rem; letter-spacing: 0.18em; }
+  .slam span { font-size: 19vw; }
 }
 
-/* ---------------- motion ---------------- */
+/* ================= motion ================= */
 
-/* the scene powers on like stadium lights */
-@keyframes power-on { 0% { opacity: 0.2; scale: 1.06; } 35% { opacity: 0.8; } 42% { opacity: 0.45; } 100% { opacity: 1; scale: 1; } }
+@keyframes power-on { 0% { opacity: 0; scale: 1.08; } 30% { opacity: 0.85; } 38% { opacity: 0.3; } 46% { opacity: 0.9; } 100% { opacity: 1; scale: 1; } }
+@keyframes shake {
+  0%, 100% { translate: 0 0; } 12% { translate: -14px 8px; } 26% { translate: 11px -7px; }
+  42% { translate: -7px 4px; } 60% { translate: 4px -2px; } 80% { translate: -2px 1px; }
+}
 @keyframes track { to { transform: translateX(-50%); } }
 @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 18px; } }
 @keyframes heat { to { background-position: 50% 70%; } }
-@keyframes flicker { 0%, 100% { opacity: 1; } 23% { opacity: 0.82; } 31% { opacity: 1; } 57% { opacity: 0.9; } 71% { opacity: 1; } }
-@keyframes slap { from { translate: 0 -40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes tape-in { from { translate: 0 -260%; opacity: 0; scale: 1.08 1; } 70% { opacity: 1; } }
+@keyframes flutter { 0%, 100% { scale: 1 1; } 30% { scale: 1 1.05; } 55% { scale: 1 0.97; } 80% { scale: 1 1.02; } }
 @keyframes tape { to { transform: translateX(-50%); } }
+@keyframes radio {
+  0% { opacity: 1; clip-path: inset(0 100% 0 0); }
+  45% { opacity: 1; clip-path: inset(0 0 0 0); }
+  50%, 62%, 74% { opacity: 1; } 56%, 68% { opacity: 0.4; }
+  90% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes stamp {
+  0% { opacity: 0; scale: 2.6; }
+  14% { opacity: 1; scale: 0.94; }
+  22% { scale: 1; }
+  68% { opacity: 1; scale: 1; filter: blur(0); }
+  100% { opacity: 0; scale: 1.12; filter: blur(8px); }
+}
+@keyframes star-on { from { opacity: 0.2; scale: 1.8; } to { fill: var(--tape); stroke: var(--tape); filter: drop-shadow(0 0 6px #ffd52eaa); } }
+@keyframes star-flash { 0% { fill: var(--tape); stroke: var(--tape); } 50% { fill: transparent; stroke: #fff6ecb3; } }
+@keyframes blink { 50% { opacity: 0.15; } }
 @keyframes siren-red { 0%, 8% { opacity: 1; } 10%, 16% { opacity: 0; } 18%, 26% { opacity: 1; } 28%, 100% { opacity: 0; } }
 @keyframes siren-blue { 0%, 50% { opacity: 0; } 52%, 60% { opacity: 1; } 62%, 68% { opacity: 0; } 70%, 78% { opacity: 1; } 80%, 100% { opacity: 0; } }
 @keyframes lock-shake { 0%, 90%, 100% { rotate: 0deg; } 92% { rotate: -10deg; } 94% { rotate: 8deg; } 96% { rotate: -5deg; } 98% { rotate: 3deg; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
-  .title__fire { filter: blur(3px); }
+  .fire__flame { filter: blur(3px); }
+  .hud__stars svg { fill: var(--tape); stroke: var(--tape); }
 }
