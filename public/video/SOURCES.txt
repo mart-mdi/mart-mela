@@ -1,9 +1,9 @@
 All clips: Mixkit, free Mixkit License (https://mixkit.co/license/#videoFree). Downloaded 19 Dec 2026 as placeholders until MART supplies its own.
 Each clip: https://assets.mixkit.co/videos/<id>/<id>-<360|720>.mp4 ; poster = Mixkit thumbnail of the same clip.
-wheel       32395  ferris wheel spinning at night (720; wheel-sm = 360)
+wheel       32395  ferris wheel spinning at night (360)
 laser       50460  neon light, dark room
 paintball   49171  paintball players aiming
-fire        4555   fire jugglers on a beach at night (720; fire-sm = 360)
+fire        4555   fire jugglers on a beach at night (360)
 vr          52068  man in VR headset
 ps5         23501  hands on a game controller
 fair        4098   lit fairground ride at night
@@ -11,4 +11,3 @@ candy       46454  couple eating candy floss
 food        31348  meat grilling on a street stall
 facepaint   45107  face being painted
 balloons    51544  balloons
-caricature  9339   artist drawing a face

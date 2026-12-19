@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
+import { Padlock } from './Lockdown'
 
 const fmt = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'Asia/Kolkata',
-  day: '2-digit', month: '2-digit', year: 'numeric',
+  day: '2-digit', month: 'short', year: 'numeric',
   hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
 })
 
@@ -14,26 +15,31 @@ function Star() {
   )
 }
 
-/** CCTV overlay: viewfinder corners, REC, camera id, live IST clock, threat stars. */
-export function Hud() {
+/**
+ * The surveillance layer, reduced to two bars. Top: camera feed and the threat level (four stars,
+ * flashing). Bottom: live IST clock and the lock line.
+ */
+export function Hud({ done }: { done: boolean }) {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(id)
   }, [])
-  const stamp = fmt.format(now).replace(',', '').replaceAll('/', '.')
 
   return (
-    <div className="hud" aria-hidden="true">
-      <span className="hud__corner hud__corner--tl" />
-      <span className="hud__corner hud__corner--tr" />
-      <span className="hud__corner hud__corner--bl" />
-      <span className="hud__corner hud__corner--br" />
-
-      <p className="hud__rec"><span className="hud__dot" />REC <span className="hud__cam">CAM 04 · MDI GURGAON</span></p>
-      <div className="hud__stars">{[0, 1, 2, 3, 4].map((i) => <span key={i} style={{ ['--s' as string]: i }}><Star /></span>)}</div>
-      <p className="hud__clock">{stamp} IST</p>
-      <p className="hud__status">STATUS <b>SEALED</b></p>
-    </div>
+    <>
+      <div className="bar bar--top" aria-hidden="true">
+        <p className="bar__feed"><span className="bar__rec" />Live · Cam 04 · MDI Gurgaon</p>
+        <div className="stars">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={i < 4 ? 'is-on' : undefined} style={{ ['--s' as string]: i }}><Star /></span>
+          ))}
+        </div>
+      </div>
+      <div className="bar bar--bottom">
+        <p className="bar__clock" aria-hidden="true">{fmt.format(now).replace(',', '')} IST</p>
+        <p className="bar__lock"><Padlock className="bar__padlock" />{done ? 'The gates are open' : 'Locked down until the day'}</p>
+      </div>
+    </>
   )
 }

@@ -5,9 +5,9 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 ## Composition
 
 - One frame holds the whole fest: three bands of footage (about 12 events visible at once), feathered into each other and drifting slowly (top and bottom left, middle right) under one grade.
-- A helicopter searchlight roams the scene (follows the cursor on desktop); a CCTV overlay frames it: viewfinder corners, REC + camera id, live IST clock, five threat stars, STATUS SEALED.
+- A helicopter searchlight roams the scene (follows the cursor on desktop). The surveillance layer is two bars only: top = live feed label + threat level (four of five stars lit, flashing together); bottom = live IST clock + lock line.
 - MART MELA burns on top: WebGL shader draws the letters as molten metal and grows flames off them (mask of the DOM title, noise sampled below each pixel). Fallback without WebGL: CSS gradient letters + SVG-noise flame copy. Embers rise on a canvas.
-- Three police tapes (two full width, one corner diagonal on desktop) flutter and twang when poked. Countdown digits roll on drums.
+- Two police tapes cross in an X behind the title (sealed door); they flutter and twang when poked. Under the title: date + venue, then the countdown as big rolling drums.
 
 ## Opening (about 3.5s, CSS timeline)
 

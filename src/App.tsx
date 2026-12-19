@@ -1,7 +1,7 @@
 import { Embers } from './components/Embers'
 import { FireTitle } from './components/FireTitle'
 import { Hud } from './components/Hud'
-import { Countdown, Padlock, Tape, useCountdown } from './components/Lockdown'
+import { Countdown, Tape, useCountdown } from './components/Lockdown'
 import { Shot, type ShotData } from './components/Panel'
 import { Searchlight } from './components/Searchlight'
 import { FEST } from './data/events'
@@ -16,9 +16,9 @@ import { FEST } from './data/events'
  */
 
 const BANDS: ShotData[][] = [
-  [{ video: 'wheel', small: true }, { video: 'laser' }, { video: 'candy' }, { photo: 'bouncy' }, { video: 'vr', focus: '60% 40%' }],
-  [{ video: 'fire', small: true }, { video: 'balloons' }, { photo: 'bull', focus: '50% 55%' }, { video: 'ps5' }, { video: 'food' }],
-  [{ video: 'paintball' }, { video: 'facepaint', focus: '50% 35%' }, { photo: 'sumo', focus: '50% 40%' }, { video: 'caricature' }, { video: 'fair' }],
+  [{ video: 'wheel' }, { video: 'laser' }, { video: 'candy' }, { photo: 'bouncy' }, { video: 'vr', focus: '60% 40%' }],
+  [{ video: 'fire' }, { video: 'balloons' }, { photo: 'bull', focus: '50% 55%' }, { video: 'ps5' }, { video: 'food' }],
+  [{ video: 'paintball' }, { video: 'facepaint', focus: '50% 35%' }, { photo: 'sumo', focus: '50% 40%' }, { photo: 'fairnight' }, { video: 'fair' }],
 ]
 
 function Band({ shots, i }: { shots: ShotData[]; i: number }) {
@@ -44,22 +44,18 @@ export default function App() {
 
       <Searchlight />
 
+      {/* two tapes crossed in an X behind the title: the door is sealed */}
       <Tape className="tape--a" />
       <Tape className="tape--b" reverse />
-      <Tape className="tape--c" />
 
       <section className="hero">
         <Embers />
         <FireTitle words={['MART', 'MELA']} />
-        <p className="hero__facts">
-          <span>17.01.2027</span>
-          <span>{FEST.venue}</span>
-        </p>
+        <p className="hero__facts">{FEST.date} · {FEST.venue}</p>
         <Countdown t={t} />
-        <p className="hero__note"><Padlock className="hero__lock" />{t.done ? 'The gates are open.' : 'Locked down until the day.'}</p>
       </section>
 
-      <Hud />
+      <Hud done={t.done} />
 
       <p className="slam" aria-hidden="true"><span>Lockdown</span></p>
       <p className="radio" aria-hidden="true">All units — MDI Gurgaon — seal it off</p>

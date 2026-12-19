@@ -86,16 +86,16 @@ p, h1, figure { margin: 0; }
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(52% 40% at 50% 50%, #07050cc7 0%, #07050c80 50%, transparent 85%),
-    radial-gradient(130% 100% at 50% 50%, transparent 55%, #07050ce6 100%);
+    radial-gradient(46% 36% at 50% 47%, #07050cbf 0%, #07050c66 55%, transparent 100%),
+    radial-gradient(140% 105% at 50% 50%, transparent 58%, #07050cd9 100%);
 }
 .grade::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(170deg, #ffa24c 0%, #ff4f8a 50%, #2a5fb0 100%);
+  background: linear-gradient(175deg, #ffb35c 0%, #ff6a5a 42%, #1f8fa8 100%);
   mix-blend-mode: soft-light;
-  opacity: 0.55;
+  opacity: 0.5;
 }
 
 /* ================= helicopter searchlight ================= */
@@ -110,7 +110,7 @@ p, h1, figure { margin: 0; }
   top: -110vmax;
   border-radius: 50%;
   background: radial-gradient(circle closest-side,
-    #fff1cf2e 0, #fff1cf14 5vmax, transparent 9vmax, #05030a73 17vmax, #05030a9e 100%);
+    #fff1cf38 0, #fff1cf18 6vmax, transparent 11vmax, #05030a52 20vmax, #05030a6b 100%);
 }
 
 /* ================= the title, burning ================= */
@@ -165,41 +165,35 @@ p, h1, figure { margin: 0; }
   animation: heat 3.2s ease-in-out infinite alternate;
 }
 
-.hero__facts, .count, .hero__note { animation: rise 0.7s var(--ease-out) both; }
+.hero { gap: clamp(0.6rem, 1.8vh, 1.4rem); padding-bottom: 4vh; }
+.hero__facts, .count { animation: rise 0.7s var(--ease-out) both; }
 .hero__facts { animation-delay: 3.1s; }
-.count { animation-delay: 3.2s; }
-.hero__note { animation-delay: 3.3s; }
+.count { animation-delay: 3.25s; }
 
 .hero__facts {
   position: relative;
-  display: flex;
-  gap: 1rem;
-  font: 600 clamp(1rem, 1.45vw, 1.4rem)/1 var(--cond);
-  text-transform: uppercase;
-  letter-spacing: 0.22em;
+  font: 600 clamp(1.05rem, 1.5vw, 1.45rem)/1 var(--cond);
+  letter-spacing: 0.08em;
   color: var(--chalk);
-  text-shadow: 0 2px 12px #000;
+  text-shadow: 0 2px 14px #000;
 }
-.hero__facts span + span { padding-left: 1rem; border-left: 2px solid #ffffff50; }
 
-/* countdown on rolling drums */
-.count { position: relative; display: flex; gap: clamp(0.9rem, 2.2vw, 2.2rem); margin-top: clamp(0.2rem, 1vh, 0.8rem); }
+/* the countdown is the second loudest thing on the page: big drums, small units */
+.count { position: relative; display: flex; align-items: flex-start; gap: clamp(0.4rem, 1.4vw, 1.4rem); }
 .count__cell { display: grid; justify-items: center; }
+.count__cell { position: relative; padding-inline: clamp(0.2rem, 0.8vw, 0.8rem); }
 .count__num {
   display: flex;
-  font: 700 min(4.4vw, 7.5vh, 4.6rem)/1 var(--display);
+  font: 700 min(5.6vw, 9vh, 6rem)/1 var(--display);
   font-variant-numeric: tabular-nums;
   color: var(--chalk);
-  text-shadow: 0 2px 18px #000;
+  text-shadow: 0 3px 22px #000;
 }
 .drum { display: block; height: 1em; overflow: hidden; }
-.drum__strip { display: flex; flex-direction: column; transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.drum__strip { display: flex; flex-direction: column; transition: transform 0.5s var(--ease-out); }
 .drum__strip span { display: block; height: 1em; line-height: 1; }
-.count__unit { font: 600 0.72rem/1 var(--cond); letter-spacing: 0.24em; text-transform: uppercase; color: var(--chalk-dim); margin-top: 0.35rem; }
+.count__unit { font: 600 0.8rem/1 var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chalk-dim); margin-top: 0.5rem; }
 .count--open { font: 900 clamp(1.6rem, 3vw, 2.6rem)/1 var(--display); text-transform: uppercase; color: var(--sun-1); }
-
-.hero__note { position: relative; display: flex; align-items: center; font: 600 clamp(0.8rem, 1vw, 0.95rem)/1 var(--cond); letter-spacing: 0.28em; text-transform: uppercase; color: var(--tape); }
-.hero__lock { width: 1.35em; margin-right: 0.6em; color: var(--tape); animation: lock-shake 4s ease-in-out 4s infinite; }
 
 /* ================= police tape ================= */
 
@@ -216,9 +210,8 @@ p, h1, figure { margin: 0; }
   touch-action: manipulation;
   animation: tape-in 0.5s cubic-bezier(0.2, 1.3, 0.5, 1) both, flutter 3.4s ease-in-out infinite;
 }
-.tape--a { top: 13%; rotate: -5deg; animation-delay: 1.3s, 1.8s; }
-.tape--b { top: auto; bottom: 12%; rotate: 4deg; animation-delay: 1.5s, 2.3s; }
-.tape--c { top: auto; bottom: 25%; left: -8%; width: 44%; rotate: 31deg; animation-delay: 1.7s, 2.9s; }
+.tape--a { top: calc(50% - 4vh); left: -20%; width: 140%; translate: 0 -50%; rotate: -11deg; animation-delay: 1.3s, 1.8s; }
+.tape--b { top: calc(50% - 4vh); left: -20%; width: 140%; translate: 0 -50%; rotate: 11deg; animation-delay: 1.5s, 2.3s; }
 .tape__track { display: flex; width: max-content; animation: tape 48s linear infinite; }
 .tape--rev .tape__track { animation-direction: reverse; animation-duration: 54s; }
 .tape__track span {
@@ -262,37 +255,37 @@ p, h1, figure { margin: 0; }
   animation: stamp 1.5s var(--ease-out) 1.95s both;
 }
 
-/* ================= CCTV overlay ================= */
+/* ================= surveillance bars ================= */
 
-.hud {
+.bar {
   position: absolute;
-  inset: clamp(10px, 2vw, 24px);
+  left: 0;
+  right: 0;
   z-index: 8;
-  pointer-events: none;
-  font: 600 clamp(0.68rem, 0.85vw, 0.85rem)/1 var(--cond);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #fff6ecd9;
-  text-shadow: 0 1px 6px #000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(0.8rem, 2vh, 1.4rem) clamp(1rem, 2.6vw, 2.4rem);
+  font: 600 clamp(0.85rem, 1vw, 1rem)/1 var(--cond);
+  letter-spacing: 0.06em;
+  color: var(--chalk);
+  text-shadow: 0 1px 8px #000;
+  animation: fade-in 0.5s ease-out 0.4s both;
 }
-.hud__corner { position: absolute; width: clamp(18px, 2.4vw, 34px); aspect-ratio: 1; border: 2px solid #fff6ecb3; animation: fade-in 0.4s ease-out 0.3s both; }
-.hud__corner--tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
-.hud__corner--tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
-.hud__corner--bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
-.hud__corner--br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-.hud__rec, .hud__stars, .hud__clock, .hud__status { position: absolute; animation: fade-in 0.4s ease-out 0.5s both; }
-.hud__rec { left: 2.6em; top: 0.9em; display: flex; align-items: center; gap: 0.6em; }
-.hud__dot { width: 0.75em; height: 0.75em; border-radius: 50%; background: var(--stamp); box-shadow: 0 0 10px var(--stamp); animation: blink 1s steps(1) infinite; }
-.hud__cam { color: #fff6ec99; margin-left: 0.6em; }
-.hud__clock { left: 2.6em; bottom: 0.9em; font-variant-numeric: tabular-nums; }
-.hud__status { right: 2.6em; bottom: 0.9em; }
-.hud__status b { color: var(--stamp); font-weight: 600; animation: blink 1.4s steps(1) infinite; }
+.bar--top { top: 0; background: linear-gradient(180deg, #07050cb3, transparent); }
+.bar--bottom { bottom: 0; background: linear-gradient(0deg, #07050cb3, transparent); animation-delay: 3.4s; }
+.bar__feed, .bar__lock, .bar__clock { display: flex; align-items: center; gap: 0.6em; }
+.bar__rec { width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--stamp); animation: blink 1.2s steps(1) infinite; }
+.bar__clock { font-variant-numeric: tabular-nums; color: var(--chalk-dim); }
+.bar__lock { color: var(--tape); }
+.bar__padlock { width: 1.1em; color: var(--tape); animation: lock-shake 4s ease-in-out 4s infinite; }
 
-/* threat stars: they fill one by one once the lockdown lands, then flash */
-.hud__stars { right: 2.4em; top: 0.55em; display: flex; gap: 0.35em; }
-.hud__stars span { width: clamp(16px, 1.6vw, 22px); }
-.hud__stars svg { display: block; fill: transparent; stroke: #fff6ecb3; stroke-width: 1.6; }
-.hud__stars span svg { animation: star-on 0.35s var(--ease-out) both, star-flash 1.2s steps(1) infinite; animation-delay: calc(3.6s + var(--s) * 0.18s), calc(4.8s + var(--s) * 0.18s); }
+/* threat level: four stars land one by one, then flash together; the fifth stays dark */
+.stars { display: flex; gap: clamp(0.2rem, 0.5vw, 0.4rem); }
+.stars span { width: clamp(18px, 1.8vw, 26px); }
+.stars svg { display: block; fill: #07050c80; stroke: #fff6ec80; stroke-width: 1.4; }
+.stars .is-on svg { fill: var(--tape); stroke: var(--tape); animation: star-on 0.3s var(--ease-out) both, star-flash 0.9s steps(1) 4.6s infinite; animation-delay: calc(3.6s + var(--s) * 0.2s), 4.6s; }
 
 /* ================= police lights ================= */
 
@@ -308,12 +301,13 @@ p, h1, figure { margin: 0; }
   .fire { font-size: min(36vw, 19vh); line-height: 0.82; }
   .fire__core > span, .fire__flame > span { display: block; }
   .fire__gl { top: -55%; height: 160%; }
-  .count__num { font-size: clamp(2.2rem, 11vw, 3rem); }
-  .hero__facts { font-size: 0.95rem; letter-spacing: 0.16em; }
-  .tape--a { top: 9%; }
-  .tape--b { bottom: 10%; }
-  .tape--c { display: none; }
-  .hud__cam, .hud__status { display: none; }
+  .hero__facts { font-size: 1rem; }
+  .tape--a, .tape--b { top: calc(50% - 6vh); left: -60%; width: 220%; }
+  .tape--a { rotate: -24deg; }
+  .tape--b { rotate: 24deg; }
+  .count__num { font-size: clamp(2.4rem, 12vw, 3.4rem); }
+  .bar { font-size: 0.8rem; }
+  .bar--bottom { flex-direction: column-reverse; align-items: flex-start; gap: 0.4rem; }
   .radio { font-size: 0.72rem; letter-spacing: 0.18em; }
   .slam span { font-size: 19vw; }
 }
@@ -330,7 +324,7 @@ p, h1, figure { margin: 0; }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 18px; } }
 @keyframes heat { to { background-position: 50% 70%; } }
-@keyframes tape-in { from { translate: 0 -260%; opacity: 0; scale: 1.08 1; } 70% { opacity: 1; } }
+@keyframes tape-in { from { translate: 0 -420%; opacity: 0; scale: 1.08 1; } 70% { opacity: 1; } }
 @keyframes flutter { 0%, 100% { scale: 1 1; } 30% { scale: 1 1.05; } 55% { scale: 1 0.97; } 80% { scale: 1 1.02; } }
 @keyframes tape { to { transform: translateX(-50%); } }
 @keyframes radio {
@@ -347,8 +341,8 @@ p, h1, figure { margin: 0; }
   68% { opacity: 1; scale: 1; filter: blur(0); }
   100% { opacity: 0; scale: 1.12; filter: blur(8px); }
 }
-@keyframes star-on { from { opacity: 0.2; scale: 1.8; } to { fill: var(--tape); stroke: var(--tape); filter: drop-shadow(0 0 6px #ffd52eaa); } }
-@keyframes star-flash { 0% { fill: var(--tape); stroke: var(--tape); } 50% { fill: transparent; stroke: #fff6ecb3; } }
+@keyframes star-on { from { opacity: 0.2; scale: 1.8; } to { fill: var(--tape); stroke: var(--tape); } }
+@keyframes star-flash { 50% { fill: #07050c80; stroke: #fff6ec80; } }
 @keyframes blink { 50% { opacity: 0.15; } }
 @keyframes siren-red { 0%, 8% { opacity: 1; } 10%, 16% { opacity: 0; } 18%, 26% { opacity: 1; } 28%, 100% { opacity: 0; } }
 @keyframes siren-blue { 0%, 50% { opacity: 0; } 52%, 60% { opacity: 1; } 62%, 68% { opacity: 0; } 70%, 78% { opacity: 1; } 80%, 100% { opacity: 0; } }
@@ -358,5 +352,5 @@ p, h1, figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
   .fire__flame { filter: blur(3px); }
-  .hud__stars svg { fill: var(--tape); stroke: var(--tape); }
+  .stars .is-on svg { fill: var(--tape); stroke: var(--tape); }
 }
