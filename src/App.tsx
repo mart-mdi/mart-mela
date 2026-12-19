@@ -1,40 +1,30 @@
 import { Countdown, Padlock, Tape, useCountdown } from './components/Lockdown'
+import { Panel, type PanelData } from './components/Panel'
 import { FEST } from './data/events'
 
 /*
- * One screen. A key-art collage of the fest, every panel a real photo, all of it taped off
- * until the day. Photos are Unsplash placeholders (public/photos/SOURCES.txt) until MART
- * sends its own.
+ * One screen. A key-art collage of the fest, the panels moving footage of the events, all of it
+ * taped off until the day. Clips and photos are Mixkit / Unsplash placeholders
+ * (public/video/SOURCES.txt, public/photos/SOURCES.txt) until MART sends its own.
  */
 
-interface Panel {
-  area: string
-  photo: string
-  label: string
-  focus?: string // object-position
-  sealed?: boolean
-  drift?: 'l' | 'r' | 'u' | 'd'
-}
-
-const PANELS: Panel[] = [
-  { area: 'wheel', photo: 'wheel', label: 'Giant Wheel', focus: '50% 40%', drift: 'u' },
-  { area: 'laser', photo: 'laser', label: 'Laser Tag', sealed: true, drift: 'l' },
-  { area: 'paint', photo: 'paintball', label: 'Paintball', focus: '55% 40%', drift: 'r' },
-  { area: 'fire', photo: 'fire', label: 'Fire Act', focus: '50% 45%', drift: 'd' },
-  { area: 'bull', photo: 'bull', label: 'Bull Ride', focus: '50% 55%', sealed: true, drift: 'r' },
-  { area: 'bouncy', photo: 'bouncy', label: 'Jungle Bouncy', drift: 'l' },
-  { area: 'vr', photo: 'vr', label: 'VR Games', focus: '60% 30%', drift: 'u' },
-  { area: 'candy', photo: 'candy', label: 'Candy Floss', drift: 'd' },
-  { area: 'sumo', photo: 'sumo', label: 'Sumo Fight', focus: '50% 40%', drift: 'r' },
-  { area: 'food', photo: 'food', label: 'Food Stalls', drift: 'l' },
-  { area: 'ps5', photo: 'ps5', label: 'PS5', sealed: true, drift: 'u' },
-  { area: 'balloon', photo: 'balloons', label: 'Balloon Shooting', focus: '40% 50%', drift: 'd' },
-  { area: 'cari', photo: 'caricature', label: 'Caricature', drift: 'r' },
-  { area: 'face', photo: 'facepaint', label: 'Face Paint', focus: '50% 35%', sealed: true, drift: 'u' },
-  { area: 'fair', photo: 'fairnight', label: 'The Mela', drift: 'l' },
+const PANELS: PanelData[] = [
+  { area: 'wheel', label: 'Giant Wheel', video: 'wheel', small: true },
+  { area: 'laser', label: 'Laser Tag', video: 'laser', sealed: true },
+  { area: 'paint', label: 'Paintball', video: 'paintball' },
+  { area: 'fire', label: 'Fire Act', video: 'fire', small: true },
+  { area: 'bull', label: 'Bull Ride', photo: 'bull', focus: '50% 55%', sealed: true, drift: 'r' },
+  { area: 'bouncy', label: 'Jungle Bouncy', photo: 'bouncy', drift: 'l' },
+  { area: 'vr', label: 'VR Games', video: 'vr' },
+  { area: 'candy', label: 'Candy Floss', video: 'candy' },
+  { area: 'sumo', label: 'Sumo Fight', photo: 'sumo', focus: '50% 40%', drift: 'r' },
+  { area: 'food', label: 'Food Stalls', video: 'food' },
+  { area: 'ps5', label: 'PS5', video: 'ps5', sealed: true },
+  { area: 'balloon', label: 'Balloon Shooting', video: 'balloons' },
+  { area: 'cari', label: 'Caricature', video: 'caricature' },
+  { area: 'face', label: 'Face Paint', video: 'facepaint', sealed: true },
+  { area: 'fair', label: 'The Mela', video: 'fair' },
 ]
-
-const photo = (name: string) => `${import.meta.env.BASE_URL}photos/${name}.webp`
 
 export default function App() {
   const t = useCountdown(FEST.opensAt)
@@ -44,18 +34,7 @@ export default function App() {
       <h1 className="sr-only">MART Mela, {FEST.date}, {FEST.venue}. Locked until the day.</h1>
 
       <div className="collage">
-        {PANELS.map((p, i) => (
-          <figure
-            key={p.area}
-            className={`panel panel--${p.area} drift-${p.drift ?? 'u'}`}
-            style={{ gridArea: p.area, ['--i' as string]: i }}
-          >
-            <img src={photo(p.photo)} alt="" loading={i < 6 ? 'eager' : 'lazy'} decoding="async"
-              style={{ objectPosition: p.focus }} />
-            <figcaption className="panel__label">{p.label}</figcaption>
-            {p.sealed && <span className="stamp" aria-hidden="true">Sealed</span>}
-          </figure>
-        ))}
+        {PANELS.map((p, i) => <Panel key={p.area} p={p} i={i} />)}
 
         <section className="panel panel--logo" style={{ gridArea: 'logo' }} aria-label="Countdown">
           <Padlock className="logo__lock" />

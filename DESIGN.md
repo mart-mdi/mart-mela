@@ -30,6 +30,8 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 
 ## Motion
 
+Twelve panels are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
+
 Panels power on in sequence (dim to full, never hidden), tapes slap in, stamps thunk down, the padlock rattles every few seconds. Ambient: each photo drifts slowly in its own direction, tape text scrolls, sirens double-flash. Reduced motion: everything still, sirens at a faint steady glow.
 
 ## Content rules

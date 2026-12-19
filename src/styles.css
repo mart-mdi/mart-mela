@@ -19,7 +19,7 @@
   --body: 'Barlow', system-ui, sans-serif;
 
   --gap: clamp(4px, 0.5vw, 7px);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: dark;
 }
 
@@ -65,7 +65,7 @@ p, h1, figure { margin: 0; }
   animation: reveal 1.1s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 55ms + 120ms);
 }
-.panel img {
+.panel img, .panel video {
   position: absolute;
   inset: -6%;
   width: 112%;
@@ -74,6 +74,9 @@ p, h1, figure { margin: 0; }
   filter: saturate(1.28) contrast(1.14) brightness(0.86);
   will-change: transform;
 }
+.panel__video { opacity: 0; transition: opacity 0.7s var(--ease-out); }
+.panel.is-playing .panel__video { opacity: 1; }
+
 /* sunset grade: warm top, magenta mid, cool teal shadows */
 .panel:not(.panel--logo)::before {
   content: '';
@@ -124,7 +127,7 @@ p, h1, figure { margin: 0; }
   color: var(--stamp);
   background: #07050c66;
   box-shadow: inset 0 0 0 2px #07050c55;
-  animation: thunk 0.45s cubic-bezier(0.3, 1.4, 0.6, 1) both;
+  animation: thunk 0.32s var(--ease-out) both;
   animation-delay: calc(var(--i, 0) * 55ms + 1.2s);
 }
 
@@ -249,7 +252,7 @@ p, h1, figure { margin: 0; }
 
 /* panels power on like stadium lights: dim and slightly large, never hidden */
 @keyframes reveal { 0% { opacity: 0.35; scale: 1.035; } 40% { opacity: 0.75; } 48% { opacity: 0.5; } 100% { opacity: 1; scale: 1; } }
-@keyframes thunk { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
+@keyframes thunk { from { opacity: 0; scale: 1.5; } to { opacity: 1; scale: 1; } }
 @keyframes slap { from { translate: 0 -40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
 @keyframes tape { to { transform: translateX(-50%); } }
 @keyframes drift-u { from { transform: scale(1) translateY(2%); } to { transform: scale(1.08) translateY(-2%); } }
