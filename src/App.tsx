@@ -5,6 +5,8 @@ import { Countdown, Tape, useCountdown } from './components/Lockdown'
 import { Shot, type ShotData } from './components/Panel'
 import { FEST } from './data/events'
 import { Bulbs } from './components/Bulbs'
+import { Cuts } from './components/Cuts'
+import { Grain, useDepth } from './components/Depth'
 
 /*
  * One screen, one frame. The fest fills it as a still collage of live footage: every tile is
@@ -26,13 +28,14 @@ const TILES: ShotData[] = [
   { label: 'PS5', video: 'ps5', at: 't-f', focus: '50% 55%' },
   { label: 'Paintball', video: 'paintball', at: 't-g', focus: '50% 35%' },
   { label: 'Face Paint', video: 'facepaint', at: 't-h', focus: '50% 35%' },
-  { label: 'Sumo Fight', photo: 'sumo', at: 't-i', focus: '50% 40%' },
+  { label: 'Game Stalls', video: 'booth', at: 't-i', focus: '50% 55%' },
   { label: 'Bull Ride', video: 'bull', at: 't-j', focus: '50% 40%' },
   { label: 'VR Games', video: 'vr', at: 't-k', focus: '60% 40%' },
 ]
 
 export default function App() {
   const t = useCountdown(FEST.opensAt)
+  useDepth()
 
   return (
     <main className={`stage${t.done ? ' stage--open' : ''}`}>
@@ -62,7 +65,13 @@ export default function App() {
 
       <Hud done={t.done} />
 
+      <Cuts />
       <div className="flash" aria-hidden="true" />
+      {/* an anamorphic lens streak across the frame as the title catches */}
+      <div className="flare" aria-hidden="true"><span /></div>
+      {/* warm light leaking in at the corners */}
+      <div className="leak" aria-hidden="true"><span className="leak__a" /><span className="leak__b" /></div>
+      <Grain />
       <p className="slam" aria-hidden="true"><span>Lockdown</span></p>
       <p className="radio" aria-hidden="true">All units — MDI Gurgaon — seal it off</p>
 

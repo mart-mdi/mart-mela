@@ -58,18 +58,18 @@ p, h1, figure { margin: 0; }
 .t-d { left: 70%; top: -5%; width: 34%; height: 52%; }
 .t-e { left: -6%; top: 28%; width: 34%; height: 46%; }
 .t-f { left: 72%; top: 28%; width: 34%; height: 46%; }
-.t-g { left: -4%; top: 55%; width: 26%; height: 50%; }
-.t-h { left: 17%; top: 57%; width: 26%; height: 48%; }
-.t-i { left: 37%; top: 58%; width: 26%; height: 47%; }
-.t-j { left: 57%; top: 57%; width: 26%; height: 48%; }
-.t-k { left: 78%; top: 55%; width: 26%; height: 50%; }
+.t-g { left: -4%; top: 50%; width: 26%; height: 55%; }
+.t-h { left: 17%; top: 50%; width: 26%; height: 55%; }
+.t-i { left: 35%; top: 49%; width: 30%; height: 56%; }
+.t-j { left: 57%; top: 50%; width: 26%; height: 55%; }
+.t-k { left: 78%; top: 50%; width: 26%; height: 55%; }
 
 /* one grade over everything, plain alpha only: warm sky, teal ground, dark well behind the title */
 .grade {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(44% 34% at 50% 45%, #07050cd9 0%, #07050c80 55%, transparent 100%),
+    radial-gradient(40% 26% at 50% 40%, #07050cc7 0%, #07050c66 55%, transparent 100%),
     radial-gradient(140% 105% at 50% 50%, transparent 55%, #07050ce6 100%),
     linear-gradient(180deg, #ff7a2e30 0%, #ff3d5a14 38%, transparent 55%, #0e5d7333 100%);
 }
@@ -176,6 +176,18 @@ p, h1, figure { margin: 0; }
 .fire__ghost--m { color: #ff2f8e; animation-name: glitch-m; }
 .fire__core { animation: jolt 9s steps(1) 5s infinite; }
 
+/* white-hot light flickering inside the letters, strongest at the base: opacity only */
+.fire__hot {
+  grid-area: 1 / 1;
+  position: relative;
+  background: linear-gradient(0deg, #ffffff 0%, #fff3c4 30%, #ffd86b00 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation: flicker 1.7s linear 2.6s infinite;
+}
+
 /* fallback (no WebGL / reduced motion): the word smeared upward by a static SVG noise filter */
 .fire__flame {
   color: #ff8a1f;
@@ -205,7 +217,14 @@ p, h1, figure { margin: 0; }
 /* the countdown is the second loudest thing on the page: big drums, small units */
 .count { position: relative; display: flex; align-items: flex-start; gap: clamp(0.4rem, 1.4vw, 1.4rem); }
 .count__cell { display: grid; justify-items: center; }
-.count__cell { position: relative; padding-inline: clamp(0.2rem, 0.8vw, 0.8rem); }
+.count__cell {
+  position: relative;
+  padding: 0.55rem clamp(0.5rem, 1vw, 0.95rem) 0.6rem;
+  background: linear-gradient(180deg, #140d1ce0, #07050cb8);
+  border-top: 3px solid var(--tape);
+  border-radius: 3px;
+  box-shadow: 0 20px 34px -18px #000, inset 0 1px 0 #ffffff14;
+}
 .count__num {
   display: flex;
   font: 700 min(5.6vw, 9vh, 6rem)/1 var(--display);
@@ -223,7 +242,7 @@ p, h1, figure { margin: 0; }
   pointer-events: none;
   animation: tick 0.7s var(--ease-out) both;
 }
-.count__unit { font: 600 0.8rem/1 var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chalk-dim); margin-top: 0.5rem; }
+.count__unit { font: 600 0.8rem/1 var(--cond); letter-spacing: 0.18em; text-transform: uppercase; color: var(--tape); margin-top: 0.5rem; }
 .count--open { font: 900 clamp(1.6rem, 3vw, 2.6rem)/1 var(--display); text-transform: uppercase; color: var(--sun-1); }
 
 /* ================= police tape ================= */
@@ -289,6 +308,73 @@ p, h1, figure { margin: 0; }
 .tape--front { z-index: 7; top: 47.5%; rotate: -4.5deg; animation: tape-whip-r 0.5s var(--ease-out) 3s both, flutter 4.4s ease-in-out 3.6s infinite; }
 .tape--front .tape__print { translate: -9% 0; }
 
+/* ================= trailer cuts ================= */
+
+.cut { position: absolute; inset: 0; z-index: 8; overflow: hidden; background: var(--black); pointer-events: none; }
+.cut__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: punch 0.62s var(--ease-out) both; }
+.cut--1 .cut__img { animation-name: punch-r; }
+/* the cut's own grade and a white hit at the start of every shot */
+.cut::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 45%, transparent 40%, #07050ccc 100%), linear-gradient(180deg, #ff7a2e26, transparent 50%, #0e5d7340); }
+.cut::before { content: ''; position: absolute; inset: 0; z-index: 2; background: #fffaf0; animation: hit 0.22s ease-out both; }
+.cut__card { position: absolute; z-index: 1; left: 6vw; bottom: 13vh; display: grid; justify-items: start; gap: 0.6rem; }
+.cut--1 .cut__card { left: auto; right: 6vw; bottom: auto; top: 14vh; justify-items: end; }
+.cut--2 .cut__card { left: 50%; bottom: 16vh; translate: -50% 0; justify-items: center; }
+.cut__word {
+  position: relative;
+  font: 900 min(15vw, 24vh, 16rem)/0.82 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--tape);
+  text-shadow: 0.035em 0.035em 0 #07050c;
+  skew: -7deg 0;
+  animation: card-in 0.4s var(--ease-out) both;
+}
+/* an outlined echo of the word, trailing behind it */
+.cut__word::before {
+  content: attr(data-word);
+  position: absolute;
+  left: 0.09em;
+  top: 0.09em;
+  z-index: -1;
+  color: transparent;
+  -webkit-text-stroke: 0.018em #fff6ec;
+  text-shadow: none;
+  opacity: 0.7;
+}
+.cut__meta {
+  padding: 0.35em 0.7em 0.3em;
+  font: 600 clamp(0.85rem, 1.2vw, 1.15rem)/1 var(--cond);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--tape);
+  animation: rise 0.4s var(--ease-out) 0.08s both;
+}
+
+/* anamorphic lens streak as the title catches */
+.flare { position: absolute; left: 0; right: 0; top: 40%; z-index: 6; height: 0; pointer-events: none; }
+.flare span {
+  position: absolute;
+  left: -20%;
+  width: 140%;
+  height: 3px;
+  top: -1.5px;
+  background: linear-gradient(90deg, transparent, #4fb8ff 28%, #ffffff 50%, #ffb46b 72%, transparent);
+  box-shadow: 0 0 22px 5px #7fc8ff66;
+  opacity: 0;
+  animation: streak 1.3s var(--ease-out) 2.25s both;
+}
+
+/* warm light leaking in at two corners, breathing slowly */
+.leak { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.leak span { position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; opacity: 0.35; animation: leak 9s ease-in-out infinite alternate; }
+.leak__a { left: -38vmax; top: -38vmax; background: radial-gradient(closest-side, #ff8a3d4d, transparent); }
+.leak__b { right: -40vmax; bottom: -42vmax; background: radial-gradient(closest-side, #ff3d8a40, transparent); animation-delay: -4.5s; }
+
+/* film grain over everything */
+.grain { position: absolute; inset: -50%; z-index: 10; pointer-events: none; opacity: 0.055; background-size: 160px; animation: grain 0.9s steps(1) infinite; }
+
 /* ignition: one warm flash as the title catches */
 .flash {
   position: absolute;
@@ -339,7 +425,7 @@ p, h1, figure { margin: 0; }
   position: absolute;
   left: 0;
   right: 0;
-  z-index: 8;
+  z-index: 9;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -381,8 +467,8 @@ p, h1, figure { margin: 0; }
   .t-b { left: 44%; top: -4%; width: 64%; height: 34%; }
   .t-e { left: -14%; top: 24%; width: 52%; height: 30%; }
   .t-f { left: 62%; top: 24%; width: 52%; height: 30%; }
-  .t-g { left: -8%; top: 66%; width: 64%; height: 38%; }
-  .t-j { left: 44%; top: 66%; width: 64%; height: 38%; }
+  .t-g { left: -8%; top: 57%; width: 64%; height: 47%; }
+  .t-j { left: 44%; top: 57%; width: 64%; height: 47%; }
   .sweep { width: 60vw; }
   .beam { width: 70vw; height: 90vh; }
   .beam--l { left: -12%; } .beam--r { right: -12%; }
@@ -393,7 +479,11 @@ p, h1, figure { margin: 0; }
   .tape { left: -40%; width: 180%; --tape-h: 34px; }
   .tape--back { top: 29%; rotate: 16deg; }
   .tape--front { top: 44.5%; rotate: -9deg; }
-  .count__num { font-size: clamp(2.4rem, 12vw, 3.4rem); }
+  .count__num { font-size: clamp(2.1rem, 10vw, 3rem); }
+  .count { gap: 0.4rem; }
+  .cut__word { font-size: min(19vw, 15vh); }
+  .cut__card, .cut--1 .cut__card, .cut--2 .cut__card { left: 6vw; right: 6vw; top: auto; bottom: 16vh; translate: none; justify-items: start; }
+  .fire__hot > span { display: block; }
   .bar { font-size: 0.8rem; }
   .bar--bottom { flex-direction: column-reverse; align-items: flex-start; gap: 0.4rem; }
   .radio { font-size: 0.72rem; letter-spacing: 0.18em; }
@@ -410,6 +500,14 @@ p, h1, figure { margin: 0; }
 @keyframes push { from { scale: 1; } to { scale: 1.06; } }
 @keyframes sweep { 0% { translate: -60vw 0; } 45%, 100% { translate: 140vw 0; } }
 @keyframes sheen { 0% { translate: -100% 0; } 40%, 100% { translate: 100% 0; } }
+@keyframes flicker { 0% { opacity: 0.25; } 9% { opacity: 0.55; } 13% { opacity: 0.2; } 27% { opacity: 0.6; } 33% { opacity: 0.35; } 48% { opacity: 0.7; } 55% { opacity: 0.3; } 71% { opacity: 0.55; } 80% { opacity: 0.15; } 92% { opacity: 0.5; } 100% { opacity: 0.25; } }
+@keyframes punch { from { scale: 1.32; rotate: -1.5deg; } to { scale: 1.06; rotate: 0deg; } }
+@keyframes punch-r { from { scale: 1.32; rotate: 1.5deg; translate: 3% 0; } to { scale: 1.06; rotate: 0deg; translate: 0 0; } }
+@keyframes hit { from { opacity: 0.9; } to { opacity: 0; } }
+@keyframes card-in { from { opacity: 0; translate: -0.4em 0; } }
+@keyframes streak { 0% { opacity: 0; scale: 0.1 1; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1 1; } }
+@keyframes leak { from { opacity: 0.2; scale: 0.9; } to { opacity: 0.55; scale: 1.08; } }
+@keyframes grain { 0% { translate: 0 0; } 20% { translate: -7% 4%; } 40% { translate: 5% -8%; } 60% { translate: -3% 9%; } 80% { translate: 8% 2%; } }
 @keyframes swing { to { rotate: 14deg; } }
 @keyframes strobe { 0%, 100% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 42% { opacity: 0.32; } 43% { opacity: 0; } }
 @keyframes chase { 50% { opacity: 0.18; } }
@@ -450,7 +548,7 @@ p, h1, figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
   .fire__flame { filter: blur(3px); }
-  .sweep, .flash, .fire__ghost, .count__tick, .shot::after { display: none; }
+  .sweep, .flash, .flare, .fire__ghost, .fire__hot, .count__tick, .shot::after { display: none; }
   .beam--l { rotate: -12deg; } .beam--r { rotate: 12deg; }
   .stars .is-on svg { fill: var(--tape); stroke: var(--tape); }
 }

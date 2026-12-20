@@ -44,6 +44,10 @@ void main() {
   float t = uTime;
   vec2 q = vec2(uv.x * uAspect, uv.y);
 
+  // the fire catches from the left and races across the word
+  float ig = clamp(uIgnite * 1.9 - uv.x * 0.9, 0.0, 1.0);
+  ig = ig * ig * (3.0 - 2.0 * ig);
+
   // turbulence scrolling upward: slow body, fast licks
   float n1 = fbm(q * vec2(4.0, 2.2) - vec2(0.0, t * 1.1));
   float n2 = fbm(q * vec2(9.0, 4.0) - vec2(t * 0.2, t * 2.6));
@@ -52,22 +56,30 @@ void main() {
   // step further down weighing less, so flames taper with height; the sideways sway comes from
   // the body noise, so the samples smear into tongues instead of stacking up as ghost letters
   float heat = 0.0;
-  float dy = 0.03 * uIgnite;
-  float sway = (n1 - 0.5) * 0.05;
-  for (int k = 1; k <= 10; k++) {
+  float dy = 0.034 * ig;
+  float sway = (n1 - 0.5) * 0.06;
+  for (int k = 1; k <= 12; k++) {
     float fk = float(k) - 0.8 * n2;
-    heat += texture2D(uMask, uv - vec2(sway * fk * 0.3, fk * dy)).g * (1.0 - fk * 0.085);
+    heat += texture2D(uMask, uv - vec2(sway * fk * 0.3, fk * dy)).g * (1.0 - fk * 0.072);
   }
-  heat *= 0.27;
-  float tongues = smoothstep(0.28, 0.75, n2 + 0.4 * (n1 - 0.5));
-  heat = heat * (0.3 + 1.2 * tongues) - 0.16 * (1.0 - n1);
-  heat = clamp(heat * uIgnite, 0.0, 1.0);
+  heat *= 0.25;
+  float tongues = smoothstep(0.26, 0.75, n2 + 0.4 * (n1 - 0.5));
+  heat = heat * (0.3 + 1.25 * tongues) - 0.15 * (1.0 - n1);
+  heat = clamp(heat * ig, 0.0, 1.0);
+
+  // smoke: far above the strokes, where the fire has burnt out, slow dark wisps rise
+  float far = texture2D(uMask, uv - vec2(sway * 4.0, 0.26 * ig)).g + texture2D(uMask, uv - vec2(-sway * 3.0, 0.36 * ig)).g;
+  float wisp = smoothstep(0.45, 0.8, fbm(q * vec2(3.0, 1.6) - vec2(t * 0.15, t * 0.55)));
+  float smoke = clamp(far * 0.6 * wisp, 0.0, 1.0) * ig;
 
   // flames only: the crisp DOM letters sit on top, so the inside of a stroke stays empty
   float sharp = texture2D(uMask, uv).r;
-  vec3 fire = ramp(heat * 1.2);
-  float a = smoothstep(0.05, 0.42, heat) * (1.0 - sharp);
-  gl_FragColor = vec4(fire * a, a);
+  vec3 fire = ramp(heat * 1.25);
+  float a = smoothstep(0.05, 0.4, heat);
+  float sa = smoke * 0.42 * (1.0 - a);
+  vec3 col = fire * a + vec3(0.05, 0.03, 0.03) * sa;
+  float alpha = (a + sa) * (1.0 - sharp);
+  gl_FragColor = vec4(col * (1.0 - sharp), alpha);
 }`
 
 function canRun() {
@@ -173,7 +185,7 @@ export function FireTitle({ words }: { words: string[] }) {
     const frame = (now: number) => {
       const t = (now - start) / 1000
       g.uniform1f(uTime, t)
-      const ig = Math.min(1, Math.max(0, (t - 2.2) / 0.9))
+      const ig = Math.min(1, Math.max(0, (t - 2.2) / 1.1))
       g.uniform1f(uIgnite, ig * ig * (3 - 2 * ig))
       if (document.hidden) { raf = requestAnimationFrame(frame); return }
       g.clearColor(0, 0, 0, 0)
@@ -208,6 +220,8 @@ export function FireTitle({ words }: { words: string[] }) {
       <span className="fire__ghost fire__ghost--c" aria-hidden="true">{w}</span>
       <span className="fire__ghost fire__ghost--m" aria-hidden="true">{w}</span>
       <span className="fire__core" aria-hidden="true">{w}</span>
+      {/* white-hot light flickering inside the letters: opacity only on a static copy */}
+      <span className="fire__hot" aria-hidden="true">{w}</span>
     </h1>
   )
 }

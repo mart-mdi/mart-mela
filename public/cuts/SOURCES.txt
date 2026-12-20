@@ -1,0 +1,2 @@
+Stills for the trailer cuts: 1280px poster frames of the clips in ../video (same sources, see ../video/SOURCES.txt).
+fire.jpg and vr.jpg are the Mixkit posters copied from ../video.
