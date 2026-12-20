@@ -3,90 +3,70 @@ import { FireTitle } from './components/FireTitle'
 import { Hud } from './components/Hud'
 import { Countdown, Tape, useCountdown } from './components/Lockdown'
 import { Shot, type ShotData } from './components/Panel'
-import { Searchlight } from './components/Searchlight'
 import { FEST } from './data/events'
 
 /*
- * One screen, one scene. The whole fest fills the frame as three bands of footage feathered
- * into each other and drifting slowly, under one grade. A helicopter searchlight sweeps it,
- * a CCTV overlay watches it, police tape seals it, and MART MELA burns on top.
- * Opening (CSS timeline, ~3.5s): radio call, scene powers on, tapes slam, LOCKDOWN stamp hits,
- * then the title ignites.
- * Clips and photos are Mixkit / Unsplash placeholders (public/video, public/photos SOURCES.txt).
+ * One screen, one frame. The fest fills it as a still collage of live footage: every tile is
+ * feathered into its neighbours, so it reads as one scene, and only the footage itself moves
+ * (plus one slow push on the whole frame). The title burns in a dark well in the middle.
+ * Police tape seals it: one strip behind the title, one across the front of it.
+ * Opening (CSS, ~4s): radio call, scene powers on, back tape slams, LOCKDOWN stamp hits, title
+ * ignites with a flash, front tape whips across it, then the facts and countdown land.
+ * Clips are Pexels / Mixkit / Unsplash placeholders (public/video, public/photos SOURCES.txt).
+ * Performance: at most 11 clips decode at once (6 on phones), no per-clip filters or blend modes.
  */
 
-const BANDS: ShotData[][] = [
-  [
-    { label: 'Giant Wheel', video: 'wheel' },
-    { label: 'Laser Tag', video: 'laser', focus: '50% 40%' },
-    { label: 'Candy Floss', video: 'candy', focus: '50% 45%' },
-    { label: 'Jungle Bouncy', video: 'bouncy' },
-    { label: 'VR Games', video: 'vr', focus: '60% 40%' },
-  ],
-  [
-    { label: 'Fire Act', video: 'fire' },
-    { label: 'Balloon Shooting', video: 'balloons' },
-    { label: 'Bull Ride', video: 'bull', focus: '50% 40%' },
-    { label: 'PS5', video: 'ps5', focus: '50% 55%' },
-    { label: 'Air Hockey', video: 'hockey' },
-  ],
-  [
-    { label: 'Paintball', video: 'paintball', focus: '50% 35%' },
-    { label: 'Face Paint', video: 'facepaint', focus: '50% 35%' },
-    { label: 'Sumo Fight', photo: 'sumo', focus: '50% 40%' },
-    { label: 'Food Stalls', video: 'food' },
-    { label: 'The Mela', video: 'fair' },
-  ],
+const TILES: ShotData[] = [
+  { label: 'Giant Wheel', video: 'wheel', at: 't-a' },
+  { label: 'Laser Tag', video: 'laser', at: 't-b', focus: '50% 40%' },
+  { label: 'Jungle Bouncy', video: 'bouncy', at: 't-c' },
+  { label: 'Candy Floss', video: 'candy', at: 't-d', focus: '50% 45%' },
+  { label: 'Fire Act', video: 'fire', at: 't-e' },
+  { label: 'PS5', video: 'ps5', at: 't-f', focus: '50% 55%' },
+  { label: 'Paintball', video: 'paintball', at: 't-g', focus: '50% 35%' },
+  { label: 'Face Paint', video: 'facepaint', at: 't-h', focus: '50% 35%' },
+  { label: 'Sumo Fight', photo: 'sumo', at: 't-i', focus: '50% 40%' },
+  { label: 'Bull Ride', video: 'bull', at: 't-j', focus: '50% 40%' },
+  { label: 'VR Games', video: 'vr', at: 't-k', focus: '60% 40%' },
 ]
-
-function Band({ shots, i }: { shots: ShotData[]; i: number }) {
-  // two copies so the track loops without a seam
-  return (
-    <div className={`band band--${i}`} aria-hidden="true">
-      <div className="band__track">
-        {[...shots, ...shots].map((s, k) => <Shot key={k} s={s} />)}
-      </div>
-    </div>
-  )
-}
 
 export default function App() {
   const t = useCountdown(FEST.opensAt)
 
   return (
     <main className={`stage${t.done ? ' stage--open' : ''}`}>
-      <div className="world">
-        {BANDS.map((b, i) => <Band key={i} shots={b} i={i} />)}
-        <div className="grade" aria-hidden="true" />
+      <div className="world" aria-hidden="true">
+        <div className="world__push">
+          {TILES.map((s, i) => <Shot key={s.at} s={s} order={i} />)}
+        </div>
+        <div className="grade" />
+        <div className="sweep" />
       </div>
 
-      <Searchlight />
-
-      {/* two tapes crossed in an X behind the title: the door is sealed */}
-      <Tape className="tape--a" />
-      <Tape className="tape--b" reverse />
+      <Tape className="tape--back" />
 
       <section className="hero">
         <Embers />
         <FireTitle words={['MART', 'MELA']} />
-        <p className="hero__facts">{FEST.date} · {FEST.venue}</p>
+        <p className="hero__facts"><span>{FEST.date}</span><span>{FEST.venue}</span></p>
         <Countdown t={t} />
       </section>
 
+      {/* the strip across the front of the title: the whole thing is sealed, name included */}
+      <Tape className="tape--front" />
+
       <Hud done={t.done} />
 
+      <div className="flash" aria-hidden="true" />
       <p className="slam" aria-hidden="true"><span>Lockdown</span></p>
       <p className="radio" aria-hidden="true">All units — MDI Gurgaon — seal it off</p>
 
       <div className="siren" aria-hidden="true"><span className="siren__red" /><span className="siren__blue" /></div>
 
-      {/* flame filter for the no-WebGL fallback title */}
+      {/* flame filter for the no-WebGL fallback title (static: an animated SVG filter repaints every frame) */}
       <svg className="defs" aria-hidden="true" width="0" height="0">
         <filter id="flame" x="-20%" y="-60%" width="140%" height="180%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.045 0.014" numOctaves="3" seed="7" result="noise">
-            <animate attributeName="baseFrequency" dur="1.6s" repeatCount="indefinite"
-              values="0.045 0.014; 0.05 0.022; 0.04 0.017; 0.045 0.014" />
-          </feTurbulence>
+          <feTurbulence type="fractalNoise" baseFrequency="0.045 0.014" numOctaves="3" seed="7" result="noise" />
           <feDisplacementMap in="SourceGraphic" in2="noise" scale="70" xChannelSelector="R" yChannelSelector="G" result="licks" />
           <feGaussianBlur in="licks" stdDeviation="3.2" />
         </filter>

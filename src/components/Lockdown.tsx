@@ -52,12 +52,14 @@ export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
   )
 }
 
-const TAPE = 'POLICE LINE — DO NOT CROSS — MART MELA — LOCKDOWN — 17.01.27 — '
+const TAPE = ['Police line', 'Do not cross', 'MART Mela', 'Lockdown 17.01.27']
 
-/** Police tape. Poke it and it twangs. */
-export function Tape({ className, reverse }: { className: string; reverse?: boolean }) {
+/**
+ * Police tape, printed like the real roll: words in fixed panels, not a ticker. The layers on
+ * top (crease lines, a sheen that rolls along it in the wind) are CSS. Poke it and it twangs.
+ */
+export function Tape({ className }: { className: string }) {
   const ref = useRef<HTMLDivElement>(null)
-  const run = TAPE.repeat(6)
   const twang = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     ref.current?.animate(
@@ -66,8 +68,10 @@ export function Tape({ className, reverse }: { className: string; reverse?: bool
     )
   }
   return (
-    <div ref={ref} className={`tape ${className}${reverse ? ' tape--rev' : ''}`} aria-hidden="true" onPointerDown={twang}>
-      <div className="tape__track"><span>{run}</span><span>{run}</span></div>
+    <div ref={ref} className={`tape ${className}`} aria-hidden="true" onPointerDown={twang}>
+      <div className="tape__print">
+        {Array.from({ length: 5 }, (_, k) => TAPE.map((w, i) => <span key={`${k}${i}`}>{w}</span>))}
+      </div>
     </div>
   )
 }

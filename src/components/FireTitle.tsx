@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 /*
- * MART MELA, burning. The DOM title sets the layout (and is what screen readers get); a WebGL
- * canvas redraws the same letters as molten metal and grows real-time flames off them.
+ * MART MELA, burning. The letters are DOM text with a heat gradient (crisp, and what screen
+ * readers get); behind them a WebGL canvas grows real-time flames off the same letters.
  * The letters are rasterised into a mask (R = sharp, G = blurred), and a noise shader samples
- * that mask below each pixel, so heat rises from the strokes. It ignites ~2.3s after load.
+ * that mask below each pixel, so heat rises from the strokes. Fire is soft, so the canvas runs at 0.7×
+ * the CSS resolution (half the pixels). It ignites ~2.2s after load.
  * No WebGL or reduced motion: the CSS fallback title shows instead.
  */
 
@@ -29,7 +30,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; }
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; }
   return v;
 }
 vec3 ramp(float h) {
@@ -47,31 +48,26 @@ void main() {
   float n1 = fbm(q * vec2(4.0, 2.2) - vec2(0.0, t * 1.1));
   float n2 = fbm(q * vec2(9.0, 4.0) - vec2(t * 0.2, t * 2.6));
 
-  // heat climbs from the strokes: sample the letters at steps below this pixel, each step
-  // further down weighs less, so flames taper with height and break into tongues
+  // heat climbs from the strokes: sample the blurred letters at steps below this pixel, each
+  // step further down weighing less, so flames taper with height; the sideways sway comes from
+  // the body noise, so the samples smear into tongues instead of stacking up as ghost letters
   float heat = 0.0;
-  float dy = 0.042 * uIgnite;
-  float dither = hash(uv * 911.0 + fract(t * 7.0));
-  for (int k = 1; k <= 7; k++) {
-    float fk = float(k) - 0.6 * dither;
-    vec2 j = vec2((fbm(q * 3.0 + vec2(fk * 3.1, -t * 1.7)) - 0.5) * 0.06 * fk * 0.5, 0.0);
-    heat += texture2D(uMask, uv + j - vec2(0.0, fk * dy)).g * (1.0 - fk * 0.13);
+  float dy = 0.03 * uIgnite;
+  float sway = (n1 - 0.5) * 0.05;
+  for (int k = 1; k <= 10; k++) {
+    float fk = float(k) - 0.8 * n2;
+    heat += texture2D(uMask, uv - vec2(sway * fk * 0.3, fk * dy)).g * (1.0 - fk * 0.085);
   }
-  heat *= 0.36;
-  float tongues = smoothstep(0.3, 0.75, n2 + 0.35 * (n1 - 0.5));
-  heat = heat * (0.35 + 1.1 * tongues) - 0.18 * (1.0 - n1);
+  heat *= 0.27;
+  float tongues = smoothstep(0.28, 0.75, n2 + 0.4 * (n1 - 0.5));
+  heat = heat * (0.3 + 1.2 * tongues) - 0.16 * (1.0 - n1);
   heat = clamp(heat * uIgnite, 0.0, 1.0);
 
-  // the letters: molten, hottest in the middle of each stroke, flickering from inside
+  // flames only: the crisp DOM letters sit on top, so the inside of a stroke stays empty
   float sharp = texture2D(uMask, uv).r;
-  float core = texture2D(uMask, uv).g;
-  float inner = 0.44 + 0.46 * core + 0.12 * (n2 - 0.5);
-  vec3 letter = ramp(clamp(inner * mix(0.55, 1.0, uIgnite), 0.0, 1.0));
-
-  vec3 fire = ramp(heat * 1.15);
-  float fireA = smoothstep(0.06, 0.45, heat);
-  vec3 col = mix(fire * fireA, letter, sharp);
-  gl_FragColor = vec4(col, max(fireA, sharp));
+  vec3 fire = ramp(heat * 1.2);
+  float a = smoothstep(0.05, 0.42, heat) * (1.0 - sharp);
+  gl_FragColor = vec4(fire * a, a);
 }`
 
 function canRun() {
@@ -133,7 +129,7 @@ export function FireTitle({ words }: { words: string[] }) {
 
     // rasterise the title's own word boxes into the mask, so canvas letters sit exactly on the DOM ones
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.5 : 1.75)
+      const dpr = 0.7
       const box = canvas.getBoundingClientRect()
       canvas.width = Math.round(box.width * dpr)
       canvas.height = Math.round(box.height * dpr)
@@ -164,7 +160,7 @@ export function FireTitle({ words }: { words: string[] }) {
         m.restore()
       }
       draw('#ff0000', 0)
-      draw('#00ff00', size * 0.05)
+      draw('#00ff00', size * 0.09)
       g.viewport(0, 0, canvas.width, canvas.height)
       g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true)
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, mask)
@@ -177,8 +173,9 @@ export function FireTitle({ words }: { words: string[] }) {
     const frame = (now: number) => {
       const t = (now - start) / 1000
       g.uniform1f(uTime, t)
-      const ig = Math.min(1, Math.max(0, (t - 2.3) / 1.3))
+      const ig = Math.min(1, Math.max(0, (t - 2.2) / 0.9))
       g.uniform1f(uIgnite, ig * ig * (3 - 2 * ig))
+      if (document.hidden) { raf = requestAnimationFrame(frame); return }
       g.clearColor(0, 0, 0, 0)
       g.clear(g.COLOR_BUFFER_BIT)
       g.drawArrays(g.TRIANGLE_STRIP, 0, 4)
@@ -205,8 +202,8 @@ export function FireTitle({ words }: { words: string[] }) {
   return (
     <h1 ref={titleRef} className="fire">
       <span className="sr-only">{words.join(' ')}</span>
+      {gl === false && <span className="fire__flame" aria-hidden="true">{w}</span>}
       {gl && <canvas ref={canvasRef} className="fire__gl" aria-hidden="true" />}
-      <span className="fire__flame" aria-hidden="true">{w}</span>
       <span className="fire__core" aria-hidden="true">{w}</span>
     </h1>
   )

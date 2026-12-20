@@ -30,106 +30,62 @@ body { color: var(--chalk); font: 400 1rem/1.5 var(--body); -webkit-font-smoothi
 p, h1, figure { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ================= the scene: the whole fest in one frame ================= */
+/* ================= the scene: the whole fest in one still frame ================= */
 
-.stage {
-  position: relative;
-  height: 100svh;
-  overflow: hidden;
-  isolation: isolate;
-  background: var(--black);
-  --band-h: 40svh;
-  --shot-w: calc(var(--band-h) * 1.5);
-  --overlap: calc(var(--shot-w) * 0.28);
-}
+.stage { position: relative; height: 100svh; overflow: hidden; isolation: isolate; background: var(--black); }
 
-.world {
-  position: absolute;
-  inset: 0;
-  animation: power-on 2s var(--ease-out) 0.5s both, shake 0.5s linear 2.05s;
-}
+.world { position: absolute; inset: 0; animation: power-on 2s var(--ease-out) 0.5s both, shake 0.5s linear 2.05s; }
+/* the only camera move: one slow push on the whole frame (one layer, compositor only) */
+.world__push { position: absolute; inset: 0; animation: push 34s ease-in-out infinite alternate; }
 
-/* three bands, each feathered into its neighbour so the edges never show */
-.band { position: absolute; left: 0; right: 0; height: var(--band-h); overflow: hidden; }
-.band--0 { top: 0; mask-image: linear-gradient(180deg, #000 70%, transparent); }
-.band--1 { top: calc(50svh - var(--band-h) / 2); mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
-.band--2 { bottom: 0; mask-image: linear-gradient(0deg, #000 70%, transparent); }
-
-/* every shot fades in over the one before it, so neighbours crossfade */
-.band__track { display: flex; width: max-content; height: 100%; animation: track 220s linear infinite; }
-.band--1 .band__track { animation-duration: 260s; animation-direction: reverse; }
-.band--2 .band__track { animation-duration: 200s; animation-delay: -70s; }
-
+/* tiles overlap and every edge is feathered, so the footage melts into one scene. The masks are
+   static, and there are no filters or blend modes on the clips: those cost a GPU pass per frame */
 .shot {
-  position: relative;
-  flex: none;
-  width: var(--shot-w);
-  height: 100%;
-  margin-left: calc(-1 * var(--overlap));
-  mask-image: linear-gradient(90deg, transparent, #000 28%);
-}
-.shot img, .shot video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(1.3) contrast(1.15) brightness(0.85);
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent),
+    linear-gradient(180deg, transparent, #000 20%, #000 80%, transparent);
+  mask-composite: intersect;
 }
-.shot video { opacity: 0; transition: opacity 0.9s var(--ease-out); }
+.shot img, .shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot video { opacity: 0; transition: opacity 1.2s var(--ease-out); }
 .shot video.is-playing { opacity: 1; }
-.shot--still img { animation: breathe 14s ease-in-out infinite alternate; }
+.shot--still img { animation: breathe 16s ease-in-out infinite alternate; }
 
-/* one grade over everything: sunset wash, a dark well behind the title, lens falloff */
+/* top row, two flanking the title, bottom row */
+.t-a { left: -4%; top: -5%; width: 32%; height: 52%; }
+.t-b { left: 22%; top: -5%; width: 30%; height: 50%; }
+.t-c { left: 46%; top: -5%; width: 30%; height: 50%; }
+.t-d { left: 70%; top: -5%; width: 34%; height: 52%; }
+.t-e { left: -6%; top: 28%; width: 34%; height: 46%; }
+.t-f { left: 72%; top: 28%; width: 34%; height: 46%; }
+.t-g { left: -4%; top: 55%; width: 26%; height: 50%; }
+.t-h { left: 17%; top: 57%; width: 26%; height: 48%; }
+.t-i { left: 37%; top: 58%; width: 26%; height: 47%; }
+.t-j { left: 57%; top: 57%; width: 26%; height: 48%; }
+.t-k { left: 78%; top: 55%; width: 26%; height: 50%; }
+
+/* one grade over everything, plain alpha only: warm sky, teal ground, dark well behind the title */
 .grade {
   position: absolute;
   inset: 0;
-  pointer-events: none;
   background:
-    radial-gradient(46% 36% at 50% 47%, #07050cbf 0%, #07050c66 55%, transparent 100%),
-    radial-gradient(140% 105% at 50% 50%, transparent 58%, #07050cd9 100%);
-}
-.grade::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(175deg, #ffb35c 0%, #ff6a5a 42%, #1f8fa8 100%);
-  mix-blend-mode: soft-light;
-  opacity: 0.5;
+    radial-gradient(44% 34% at 50% 45%, #07050cd9 0%, #07050c80 55%, transparent 100%),
+    radial-gradient(140% 105% at 50% 50%, transparent 55%, #07050ce6 100%),
+    linear-gradient(180deg, #ff7a2e30 0%, #ff3d5a14 38%, transparent 55%, #0e5d7333 100%);
 }
 
-/* ================= helicopter searchlight ================= */
-
-.search { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; animation: fade-in 1.2s ease-out 1s both; }
-.search__sheet { position: absolute; left: 0; top: 0; will-change: transform; transform: translate3d(30vw, 30vh, 0); }
-.search__spot {
+/* a light sweep across the scene now and then, like a passing searchlight: one moving layer */
+.sweep {
   position: absolute;
-  width: 220vmax;
-  height: 220vmax;
-  left: -110vmax;
-  top: -110vmax;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side,
-    #fff1cf38 0, #fff1cf18 6vmax, transparent 11vmax, #05030a52 20vmax, #05030a6b 100%);
+  top: -30%;
+  left: 0;
+  width: 28vw;
+  height: 160%;
+  rotate: 18deg;
+  background: linear-gradient(90deg, transparent, #ffe6b81c 45%, #fff2d633 50%, #ffe6b81c 55%, transparent);
+  translate: -60vw 0;
+  animation: sweep 11s var(--ease-in-out, ease-in-out) 5s infinite;
 }
-
-/* the beam names what it lands on: a ring and a tag, like a spotter calling it out */
-.search__tag {
-  position: absolute;
-  left: 6.5vmax;
-  top: 4.5vmax;
-  padding: 0.35em 0.6em 0.3em;
-  font: 600 clamp(0.85rem, 1.1vw, 1.05rem)/1 var(--cond);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: var(--ink);
-  background: var(--tape);
-  box-shadow: 0 6px 18px -6px #000;
-  opacity: 0;
-}
-.search__tag.is-on { animation: tag-in 0.35s var(--ease-out) both; }
-@keyframes tag-in { from { opacity: 0; translate: -8px 0; } to { opacity: 1; translate: 0 0; } }
 
 /* ================= the title, burning ================= */
 
@@ -145,7 +101,7 @@ p, h1, figure { margin: 0; }
   padding: 1rem;
   pointer-events: none;
 }
-.embers { position: absolute; inset: 0; width: 100%; height: 100%; animation: fade-in 1.5s ease-out 3.1s both; }
+.embers { position: absolute; inset: 0; width: 100%; height: 100%; animation: fade-in 1.5s ease-out 2.4s both; }
 
 .fire {
   position: relative;
@@ -158,43 +114,46 @@ p, h1, figure { margin: 0; }
   animation: fade-in 0.8s ease-out 0.9s both;
 }
 .fire__flame, .fire__core { grid-area: 1 / 1; }
-/* WebGL flames: the canvas reaches well above the letters for the fire to climb into */
-.fire__gl { position: absolute; left: -10%; width: 120%; top: -85%; height: 200%; mix-blend-mode: screen; }
-.fire.is-gl .fire__flame { display: none; }
-.fire.is-gl .fire__core { color: transparent; background: none; filter: none; animation: none; }
+/* WebGL flames behind the letters, reaching well above them for the fire to climb into */
+.fire__gl { position: absolute; left: -10%; width: 120%; top: -85%; height: 200%; }
 
-/* fallback (no WebGL / reduced motion): the word smeared upward by an SVG noise filter */
+/* the letters: white-hot at the base, burning to red at the crown, with a dark rim so they hold
+   against the flames */
+.fire__core {
+  position: relative;
+  background: linear-gradient(0deg, #fff8dc 0%, #ffe066 30%, #ffa21f 58%, #f0501c 84%, #b01a10 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 0.012em #3a0a0088;
+  filter: drop-shadow(0 0 0.14em #ff5a1a80) drop-shadow(0 0.05em 0.03em #1a0500);
+}
+
+/* fallback (no WebGL / reduced motion): the word smeared upward by a static SVG noise filter */
 .fire__flame {
   color: #ff8a1f;
   text-shadow: 0 -0.05em 0.05em #ffb02e, 0 -0.12em 0.12em #ff5a00, 0 -0.22em 0.2em #ff3000cc, 0 -0.34em 0.3em #c01a0066;
   transform: scaleY(1.3);
   transform-origin: 50% 100%;
   filter: url(#flame) brightness(1.15);
-  mix-blend-mode: screen;
-}
-.fire__core {
-  background: linear-gradient(0deg, #fff6d6 0%, #ffd54a 28%, #ff8a1f 58%, #e8301c 88%, #9e1410 100%);
-  background-size: 100% 160%;
-  background-position: 50% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 0.18em #ff5a1a99);
-  animation: heat 3.2s ease-in-out infinite alternate;
 }
 
 .hero { gap: clamp(0.6rem, 1.8vh, 1.4rem); padding-bottom: 4vh; }
 .hero__facts, .count { animation: rise 0.7s var(--ease-out) both; }
-.hero__facts { animation-delay: 3.1s; }
-.count { animation-delay: 3.25s; }
+.hero__facts { animation-delay: 3.4s; }
+.count { animation-delay: 3.55s; }
 
 .hero__facts {
   position: relative;
-  font: 600 clamp(1.05rem, 1.5vw, 1.45rem)/1 var(--cond);
-  letter-spacing: 0.08em;
+  display: flex;
+  gap: 1rem;
+  font: 600 clamp(1rem, 1.4vw, 1.35rem)/1 var(--cond);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
   color: var(--chalk);
   text-shadow: 0 2px 14px #000;
 }
+.hero__facts span + span { padding-left: 1rem; border-left: 2px solid #fff6ec55; }
 
 /* the countdown is the second loudest thing on the page: big drums, small units */
 .count { position: relative; display: flex; align-items: flex-start; gap: clamp(0.4rem, 1.4vw, 1.4rem); }
@@ -215,29 +174,76 @@ p, h1, figure { margin: 0; }
 
 /* ================= police tape ================= */
 
+/* printed plastic: a curl of light along the top edge, shade along the bottom, irregular crease
+   lines from being pulled off the roll, two black rules, and a sheen that rolls along it */
 .tape {
+  --tape-h: clamp(30px, 2.9vw, 44px);
   position: absolute;
-  z-index: 4;
-  left: -15%;
-  width: 130%;
-  height: clamp(30px, 3.4vw, 46px);
-  background: var(--tape);
-  box-shadow: 0 10px 26px -6px #000d, inset 0 2px 0 #fff6, inset 0 -2px 0 #0003;
+  left: -12%;
+  width: 124%;
+  height: var(--tape-h);
+  margin-top: calc(var(--tape-h) / -2);
   overflow: hidden;
+  background:
+    linear-gradient(180deg, #fff7b0 0%, #fff7b000 24%, #00000000 66%, #0000003d 100%),
+    repeating-linear-gradient(101deg, transparent 0 171px, #0000001f 171px 173px, #ffffff4d 173px 176px, transparent 176px 313px),
+    repeating-linear-gradient(77deg, transparent 0 239px, #00000017 239px 242px, #ffffff38 242px 244px, transparent 244px 457px),
+    repeating-linear-gradient(94deg, transparent 0 97px, #0000000f 97px 98px, transparent 98px 211px),
+    #ffd21f;
+  box-shadow: 0 16px 24px -12px #000d, 0 3px 3px -1px #00000059;
   cursor: grab;
   touch-action: manipulation;
-  animation: tape-in 0.5s cubic-bezier(0.2, 1.3, 0.5, 1) both, flutter 3.4s ease-in-out infinite;
 }
-.tape--a { top: calc(50% - 4vh); left: -20%; width: 140%; translate: 0 -50%; rotate: -11deg; animation-delay: 1.3s, 1.8s; }
-.tape--b { top: calc(50% - 4vh); left: -20%; width: 140%; translate: 0 -50%; rotate: 11deg; animation-delay: 1.5s, 2.3s; }
-.tape__track { display: flex; width: max-content; animation: tape 48s linear infinite; }
-.tape--rev .tape__track { animation-direction: reverse; animation-duration: 54s; }
-.tape__track span {
-  font: 900 clamp(0.95rem, 1.7vw, 1.4rem)/1 var(--display);
-  line-height: clamp(30px, 3.4vw, 46px);
-  letter-spacing: 0.12em;
-  color: var(--ink);
-  white-space: pre;
+.tape::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 38%, #ffffff5c 49%, #ffffff14 53%, transparent 62%);
+  translate: -100% 0;
+  animation: sheen 7s ease-in-out 4s infinite;
+}
+.tape__print {
+  position: absolute;
+  inset: 12% 0;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  border-block: 2px solid #15110ad9;
+}
+.tape__print span {
+  display: flex;
+  align-items: center;
+  gap: 1.1em;
+  padding-left: 1.1em;
+  font: 900 calc(var(--tape-h) * 0.42)/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #15110ae0;
+}
+/* hazard hatch between the words */
+.tape__print span::after {
+  content: '';
+  width: 2.2em;
+  height: 1.05em;
+  background: repeating-linear-gradient(-55deg, #15110ae0 0 0.18em, transparent 0.18em 0.42em);
+}
+
+/* behind the title, slammed down first */
+.tape--back { z-index: 4; top: 30%; rotate: 7deg; animation: tape-whip 0.55s var(--ease-out) 1.3s both, flutter 5s ease-in-out 2s infinite; }
+/* across the front of the title, whipped in after it catches fire */
+.tape--front { z-index: 7; top: 47.5%; rotate: -4.5deg; animation: tape-whip-r 0.5s var(--ease-out) 3s both, flutter 4.4s ease-in-out 3.6s infinite; }
+.tape--front .tape__print { translate: -9% 0; }
+
+/* ignition: one warm flash as the title catches */
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  background: radial-gradient(60% 45% at 50% 42%, #ffb25a8c, #ff5a1a33 45%, transparent 75%);
+  opacity: 0;
+  animation: flash 0.9s ease-out 2.2s both;
 }
 
 /* ================= opening: radio call, LOCKDOWN stamp ================= */
@@ -292,7 +298,7 @@ p, h1, figure { margin: 0; }
   animation: fade-in 0.5s ease-out 0.4s both;
 }
 .bar--top { top: 0; background: linear-gradient(180deg, #07050cb3, transparent); }
-.bar--bottom { bottom: 0; background: linear-gradient(0deg, #07050cb3, transparent); animation-delay: 3.4s; }
+.bar--bottom { bottom: 0; background: linear-gradient(0deg, #07050cb3, transparent); animation-delay: 3.7s; }
 .bar__feed, .bar__lock, .bar__clock { display: flex; align-items: center; gap: 0.6em; }
 .bar__rec { width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--stamp); animation: blink 1.2s steps(1) infinite; }
 .bar__clock { font-variant-numeric: tabular-nums; color: var(--chalk-dim); }
@@ -303,26 +309,34 @@ p, h1, figure { margin: 0; }
 .stars { display: flex; gap: clamp(0.2rem, 0.5vw, 0.4rem); }
 .stars span { width: clamp(18px, 1.8vw, 26px); }
 .stars svg { display: block; fill: #07050c80; stroke: #fff6ec80; stroke-width: 1.4; }
-.stars .is-on svg { fill: var(--tape); stroke: var(--tape); animation: star-on 0.3s var(--ease-out) both, star-flash 0.9s steps(1) 4.6s infinite; animation-delay: calc(3.6s + var(--s) * 0.2s), 4.6s; }
+.stars .is-on svg { fill: var(--tape); stroke: var(--tape); animation: star-on 0.3s var(--ease-out) both, star-flash 0.9s steps(1) 4.6s infinite; animation-delay: calc(3.9s + var(--s) * 0.2s), 5s; }
 
 /* ================= police lights ================= */
 
-.siren { position: absolute; inset: 0; z-index: 7; pointer-events: none; mix-blend-mode: screen; }
+.siren { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
 .siren span { position: absolute; inset: 0; opacity: 0; }
-.siren__red { background: radial-gradient(55% 70% at 0% 0%, #ff1e3c88, transparent 70%); animation: siren-red 1.6s linear infinite; }
-.siren__blue { background: radial-gradient(55% 70% at 100% 0%, #1e6bff88, transparent 70%); animation: siren-blue 1.6s linear infinite; }
+.siren__red { background: radial-gradient(55% 70% at 0% 0%, #ff1e3c55, transparent 70%); animation: siren-red 1.6s linear infinite; }
+.siren__blue { background: radial-gradient(55% 70% at 100% 0%, #1e6bff55, transparent 70%); animation: siren-blue 1.6s linear infinite; }
 
 /* ================= phone: portrait ================= */
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .stage { --band-h: 38svh; --shot-w: calc(var(--band-h) * 1.05); }
+  /* six tiles: two above, two flanking, two below; the rest stay hidden and never load */
+  .t-c, .t-d, .t-h, .t-i, .t-k { display: none; }
+  .t-a { left: -8%; top: -4%; width: 64%; height: 34%; }
+  .t-b { left: 44%; top: -4%; width: 64%; height: 34%; }
+  .t-e { left: -14%; top: 24%; width: 52%; height: 30%; }
+  .t-f { left: 62%; top: 24%; width: 52%; height: 30%; }
+  .t-g { left: -8%; top: 66%; width: 64%; height: 38%; }
+  .t-j { left: 44%; top: 66%; width: 64%; height: 38%; }
+  .sweep { width: 60vw; }
   .fire { font-size: min(36vw, 19vh); line-height: 0.82; }
   .fire__core > span, .fire__flame > span { display: block; }
   .fire__gl { top: -55%; height: 160%; }
-  .hero__facts { font-size: 1rem; }
-  .tape--a, .tape--b { top: calc(50% - 6vh); left: -60%; width: 220%; }
-  .tape--a { rotate: -24deg; }
-  .tape--b { rotate: 24deg; }
+  .hero__facts { font-size: 0.95rem; letter-spacing: 0.16em; }
+  .tape { left: -40%; width: 180%; --tape-h: 34px; }
+  .tape--back { top: 29%; rotate: 16deg; }
+  .tape--front { top: 44.5%; rotate: -9deg; }
   .count__num { font-size: clamp(2.4rem, 12vw, 3.4rem); }
   .bar { font-size: 0.8rem; }
   .bar--bottom { flex-direction: column-reverse; align-items: flex-start; gap: 0.4rem; }
@@ -337,14 +351,16 @@ p, h1, figure { margin: 0; }
   0%, 100% { translate: 0 0; } 12% { translate: -14px 8px; } 26% { translate: 11px -7px; }
   42% { translate: -7px 4px; } 60% { translate: 4px -2px; } 80% { translate: -2px 1px; }
 }
-@keyframes track { to { transform: translateX(-50%); } }
+@keyframes push { from { scale: 1; } to { scale: 1.06; } }
+@keyframes sweep { 0% { translate: -60vw 0; } 45%, 100% { translate: 140vw 0; } }
+@keyframes sheen { 0% { translate: -100% 0; } 40%, 100% { translate: 100% 0; } }
+@keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.08); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 18px; } }
-@keyframes heat { to { background-position: 50% 70%; } }
-@keyframes tape-in { from { translate: 0 -420%; opacity: 0; scale: 1.08 1; } 70% { opacity: 1; } }
-@keyframes flutter { 0%, 100% { scale: 1 1; } 30% { scale: 1 1.05; } 55% { scale: 1 0.97; } 80% { scale: 1 1.02; } }
-@keyframes tape { to { transform: translateX(-50%); } }
+@keyframes tape-whip { from { translate: -105% 0; } }
+@keyframes tape-whip-r { from { translate: 105% 0; } }
+@keyframes flutter { 0%, 100% { scale: 1 1; } 30% { scale: 1 1.035; } 60% { scale: 1 0.98; } }
 @keyframes radio {
   0% { opacity: 1; clip-path: inset(0 100% 0 0); }
   45% { opacity: 1; clip-path: inset(0 0 0 0); }
@@ -370,5 +386,6 @@ p, h1, figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
   .fire__flame { filter: blur(3px); }
+  .sweep, .flash { display: none; }
   .stars .is-on svg { fill: var(--tape); stroke: var(--tape); }
 }

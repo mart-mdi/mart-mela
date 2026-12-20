@@ -4,14 +4,14 @@ Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-st
 
 ## Composition
 
-- One frame holds the whole fest: three bands of footage (about 12 events visible at once), feathered into each other and drifting slowly (top and bottom left, middle right) under one grade.
-- A helicopter searchlight roams the scene (follows the cursor on desktop). The surveillance layer is two bars only: top = live feed label + threat level (four of five stars lit, flashing together); bottom = live IST clock + lock line.
+- One still frame holds the whole fest: 11 tiles of footage (6 on phones), every edge feathered into its neighbours so it reads as one scene, under one plain-alpha grade. Only the footage moves, plus one slow push on the whole frame and a light sweep every ~11s.
+- The surveillance layer is two bars only: top = live feed label + threat level (four of five stars lit, flashing together); bottom = live IST clock + lock line.
 - MART MELA burns on top: WebGL shader draws the letters as molten metal and grows flames off them (mask of the DOM title, noise sampled below each pixel). Fallback without WebGL: CSS gradient letters + SVG-noise flame copy. Embers rise on a canvas.
-- Two police tapes cross in an X behind the title (sealed door); they flutter and twang when poked. Under the title: date + venue, then the countdown as big rolling drums.
+- Police tape is printed plastic (light curl, crease lines, black rules, hazard hatching, a rolling sheen), not a ticker. One strip runs behind the title, one across the front of it, cutting the lower edge of the letters; both twang when poked. The title is crisp gradient lettering (white-hot base to red crown) with WebGL flames behind it. Under the title: date + venue, then the countdown as big rolling drums.
 
 ## Opening (about 3.5s, CSS timeline)
 
-Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene powers on with a flicker, tapes slam in one by one, a red LOCKDOWN stamp hits with a screen shake and fades, the title ignites, then the facts, countdown and stars arrive.
+Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene powers on with a flicker, the back tape slams in, a red LOCKDOWN stamp hits with a screen shake and fades, the title ignites with a warm flash, the front tape whips across it, then the facts, countdown and stars arrive.
 
 ## Colour
 
@@ -33,7 +33,7 @@ Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene pow
 
 Twelve shots are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
 
-The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Ambient: bands track (150s / 190s per loop), stills breathe, flames lick, embers rise, tape text scrolls, sirens double-flash. Reduced motion: posters only, bands still, flames a static blur, no embers.
+The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Ambient: slow frame push, light sweep, flames lick, embers rise, tape sheen and flutter, sirens double-flash. Performance budget: at most 11 clips decoding (6 on phones), staggered start, no filters or blend modes on footage, fire canvas at 0.7x resolution. Reduced motion: posters only, flames a static blur, no embers.
 
 ## Content rules
 

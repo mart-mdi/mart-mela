@@ -23,7 +23,7 @@ export function Embers() {
     resize()
     window.addEventListener('resize', resize)
 
-    const count = w < 700 ? 45 : 90
+    const count = w < 700 ? 35 : 60
     const spawn = (p: Partial<Ember> = {}): Ember => ({
       x: w * (0.15 + Math.random() * 0.7),
       y: h * (0.55 + Math.random() * 0.25),
