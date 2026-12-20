@@ -335,7 +335,8 @@ p, h1, figure { margin: 0; }
   font: 900 min(15vw, 24vh, 16rem)/0.82 var(--display);
   text-transform: uppercase;
   letter-spacing: -0.01em;
-  white-space: nowrap;
+  max-width: 86vw;
+  text-wrap: balance;
   color: var(--tape);
   text-shadow: 0.035em 0.035em 0 #07050c;
   skew: -7deg 0;
@@ -348,6 +349,7 @@ p, h1, figure { margin: 0; }
   left: 0.09em;
   top: 0.09em;
   z-index: -1;
+  width: 100%;
   color: transparent;
   -webkit-text-stroke: 0.018em #fff6ec;
   text-shadow: none;
@@ -538,7 +540,7 @@ p, h1, figure { margin: 0; }
   .tape--front { top: 44.5%; rotate: -9deg; }
   .count__num { font-size: clamp(2.1rem, 10vw, 3rem); }
   .count { gap: 0.4rem; }
-  .cut__word { font-size: min(19vw, 15vh); }
+  .cut__word { font-size: min(17vw, 12vh); }
   .cut__card, .cut--1 .cut__card, .cut--2 .cut__card { left: 6vw; right: 6vw; top: auto; bottom: 16vh; translate: none; justify-items: start; }
   .fire__hot > span, .fire__depth > span { display: block; }
   .stage { --crawl-h: 26px; }
