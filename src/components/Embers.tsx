@@ -66,6 +66,14 @@ export function Embers() {
 
     // the simulation is per frame, so cap it at ~60 steps a second: on a 120Hz screen it would
     // otherwise run at double speed
+    // a shot fired at the page bursts right where it landed
+    const onShot = (e: Event) => {
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail
+      const r = c.getBoundingClientRect()
+      burst(x - r.left, y - r.top)
+    }
+    window.addEventListener('mela:shot', onShot)
+
     let raf = 0
     let last = 0
     const tick = (now: number) => {
@@ -133,6 +141,7 @@ export function Embers() {
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('mela:shot', onShot)
       document.removeEventListener('visibilitychange', onVis)
     }
   }, [])

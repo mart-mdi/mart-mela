@@ -63,6 +63,7 @@ const TAPE = ['Police line', 'Do not cross', 'MART Mela', 'Lockdown 17.01.27']
 export function Tape({ className }: { className: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const twang = () => {
+    window.dispatchEvent(new Event('mela:poke'))
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     ref.current?.animate(
       [{ scale: '1 1' }, { scale: '1 1.5' }, { scale: '1 0.75' }, { scale: '1 1.18' }, { scale: '1 0.94' }, { scale: '1 1' }],

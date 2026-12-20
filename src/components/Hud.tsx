@@ -18,24 +18,43 @@ function Star() {
 /**
  * The surveillance layer, reduced to two bars. Top: camera feed and the threat level (four stars,
  * flashing). Bottom: live IST clock and the lock line.
+ * Easter egg: keep poking the police tape and the fifth star lights up, with a stamp.
  */
 export function Hud({ done }: { done: boolean }) {
   const [now, setNow] = useState(() => new Date())
+  const [hot, setHot] = useState(false)
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000)
     return () => window.clearInterval(id)
+  }, [])
+  useEffect(() => {
+    let pokes: number[] = []
+    let cool = 0
+    const onPoke = () => {
+      const t = performance.now()
+      pokes = [...pokes.filter((p) => t - p < 4000), t]
+      if (pokes.length >= 4) {
+        pokes = []
+        setHot(true)
+        clearTimeout(cool)
+        cool = window.setTimeout(() => setHot(false), 5000)
+      }
+    }
+    window.addEventListener('mela:poke', onPoke)
+    return () => { window.removeEventListener('mela:poke', onPoke); clearTimeout(cool) }
   }, [])
 
   return (
     <>
       <div className="bar bar--top" aria-hidden="true">
         <p className="bar__feed"><span className="bar__rec" />Live · Cam 04 · MDI Gurgaon</p>
-        <div className="stars">
+        <div className={`stars${hot ? ' stars--hot' : ''}`}>
           {[0, 1, 2, 3, 4].map((i) => (
-            <span key={i} className={i < 4 ? 'is-on' : undefined} style={{ ['--s' as string]: i }}><Star /></span>
+            <span key={i} className={i < 4 || hot ? 'is-on' : undefined} style={{ ['--s' as string]: i }}><Star /></span>
           ))}
         </div>
       </div>
+      {hot && <p className="caught" aria-hidden="true"><span>Nice try</span><small>Still locked till 17.01.27</small></p>}
       <div className="bar bar--bottom">
         <p className="bar__clock" aria-hidden="true">{fmt.format(now).replace(',', '')} IST</p>
         <p className="bar__lock"><Padlock className="bar__padlock" />{done ? 'The gates are open' : 'Locked down until the day'}</p>

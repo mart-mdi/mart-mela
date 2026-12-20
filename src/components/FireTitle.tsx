@@ -216,6 +216,8 @@ export function FireTitle({ words }: { words: string[] }) {
       <span className="sr-only">{words.join(' ')}</span>
       {gl === false && <span className="fire__flame" aria-hidden="true">{w}</span>}
       {gl && <canvas ref={canvasRef} className="fire__gl" aria-hidden="true" />}
+      {/* the letters' depth: a dark extruded block behind the face, like a heavy sign */}
+      <span className="fire__depth" aria-hidden="true">{w}</span>
       {/* two tinted copies that split off the title for a few frames every so often: a broadcast glitch */}
       <span className="fire__ghost fire__ghost--c" aria-hidden="true">{w}</span>
       <span className="fire__ghost fire__ghost--m" aria-hidden="true">{w}</span>

@@ -20,6 +20,7 @@
 
   --gap: clamp(4px, 0.5vw, 7px);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --crawl-h: 30px;
   color-scheme: dark;
 }
 
@@ -175,6 +176,16 @@ p, h1, figure { margin: 0; }
 .fire__ghost--c { color: #3fe0ff; }
 .fire__ghost--m { color: #ff2f8e; animation-name: glitch-m; }
 .fire__core { animation: jolt 9s steps(1) 5s infinite; }
+
+/* the letters' depth: a dark block extruded down behind the face, like a heavy painted sign */
+.fire__depth {
+  grid-area: 1 / 1;
+  color: #8f1a08;
+  text-shadow:
+    0 0.007em 0 #7f1607, 0 0.014em 0 #6c1206, 0 0.021em 0 #5a0e05, 0 0.028em 0 #490b04,
+    0 0.035em 0 #3a0803, 0 0.042em 0 #2c0602, 0 0.05em 0 #1f0401, 0 0.058em 0 #140200,
+    0 0.09em 0.05em #000000b3, 0 0.16em 0.16em #00000080;
+}
 
 /* white-hot light flickering inside the letters, strongest at the base: opacity only */
 .fire__hot {
@@ -438,7 +449,7 @@ p, h1, figure { margin: 0; }
   animation: fade-in 0.5s ease-out 0.4s both;
 }
 .bar--top { top: 0; background: linear-gradient(180deg, #07050cb3, transparent); }
-.bar--bottom { bottom: 0; background: linear-gradient(0deg, #07050cb3, transparent); animation-delay: 3.7s; }
+.bar--bottom { bottom: var(--crawl-h); background: linear-gradient(0deg, #07050cb3, transparent); animation-delay: 3.7s; }
 .bar__feed, .bar__lock, .bar__clock { display: flex; align-items: center; gap: 0.6em; }
 .bar__rec { width: 0.65em; height: 0.65em; border-radius: 50%; background: var(--stamp); animation: blink 1.2s steps(1) infinite; }
 .bar__clock { font-variant-numeric: tabular-nums; color: var(--chalk-dim); }
@@ -450,6 +461,52 @@ p, h1, figure { margin: 0; }
 .stars span { width: clamp(18px, 1.8vw, 26px); }
 .stars svg { display: block; fill: #07050c80; stroke: #fff6ec80; stroke-width: 1.4; }
 .stars .is-on svg { fill: var(--tape); stroke: var(--tape); animation: star-on 0.3s var(--ease-out) both, star-flash 0.9s steps(1) 4.6s infinite; animation-delay: calc(3.9s + var(--s) * 0.2s), 5s; }
+
+/* the fifth star when the tape gets poked too often, and the stamp that comes with it */
+.stars--hot .is-on svg { fill: var(--stamp); stroke: var(--stamp); animation: star-flash 0.3s steps(1) infinite; animation-delay: 0s; }
+.caught { position: absolute; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 0.8rem; pointer-events: none; animation: fade-in 0.6s ease-in 4.4s reverse both; }
+.caught span {
+  font: 900 min(13vw, 20vh, 11rem)/0.9 var(--display);
+  text-transform: uppercase;
+  color: var(--stamp);
+  padding: 0.04em 0.22em 0;
+  border: 0.06em solid var(--stamp);
+  border-radius: 0.06em;
+  background: #07050ccc;
+  rotate: -6deg;
+  animation: stamp-in 0.32s var(--ease-out) both;
+}
+.caught small { font: 600 clamp(0.9rem, 1.4vw, 1.3rem)/1 var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--chalk); background: var(--stamp); padding: 0.4em 0.8em 0.35em; rotate: -6deg; animation: rise 0.3s var(--ease-out) 0.15s both; }
+
+/* the range: paint splats on the camera lens wherever you click */
+.range { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+.splat { position: absolute; translate: -50% -50%; filter: drop-shadow(0 3px 3px #00000070); animation: splat 2.6s var(--ease-out) both; }
+@media (hover: hover) and (pointer: fine) {
+  .stage { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%23ffd21f' stroke-width='2'/%3E%3Cpath d='M18 2v8M18 26v8M2 18h8M26 18h8' stroke='%23ffd21f' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%23ff3348'/%3E%3C/svg%3E") 18 18, crosshair; }
+}
+
+/* news crawl along the bottom edge */
+.crawl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  height: var(--crawl-h);
+  overflow: hidden;
+  background: #07050ce0;
+  border-top: 1px solid #ffd21f59;
+  font: 600 0.85rem/1 var(--cond);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--chalk);
+  animation: fade-in 0.5s ease-out 3.8s both;
+}
+.crawl__tag { position: relative; z-index: 1; flex: none; display: flex; align-items: center; height: 100%; padding: 0 0.9em; background: var(--tape); color: var(--ink); box-shadow: 8px 0 14px #07050c; }
+.crawl__run { display: flex; width: max-content; animation: crawl 80s linear infinite; }
+.crawl__run p { white-space: pre; padding-left: 1em; }
 
 /* ================= police lights ================= */
 
@@ -483,7 +540,9 @@ p, h1, figure { margin: 0; }
   .count { gap: 0.4rem; }
   .cut__word { font-size: min(19vw, 15vh); }
   .cut__card, .cut--1 .cut__card, .cut--2 .cut__card { left: 6vw; right: 6vw; top: auto; bottom: 16vh; translate: none; justify-items: start; }
-  .fire__hot > span { display: block; }
+  .fire__hot > span, .fire__depth > span { display: block; }
+  .stage { --crawl-h: 26px; }
+  .crawl { font-size: 0.72rem; }
   .bar { font-size: 0.8rem; }
   .bar--bottom { flex-direction: column-reverse; align-items: flex-start; gap: 0.4rem; }
   .radio { font-size: 0.72rem; letter-spacing: 0.18em; }
@@ -508,6 +567,9 @@ p, h1, figure { margin: 0; }
 @keyframes streak { 0% { opacity: 0; scale: 0.1 1; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1 1; } }
 @keyframes leak { from { opacity: 0.2; scale: 0.9; } to { opacity: 0.55; scale: 1.08; } }
 @keyframes grain { 0% { translate: 0 0; } 20% { translate: -7% 4%; } 40% { translate: 5% -8%; } 60% { translate: -3% 9%; } 80% { translate: 8% 2%; } }
+@keyframes splat { 0% { scale: 0.2; opacity: 1; } 7% { scale: 1.08; } 12% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
+@keyframes stamp-in { from { scale: 2.2; opacity: 0; } }
+@keyframes crawl { to { translate: -50% 0; } }
 @keyframes swing { to { rotate: 14deg; } }
 @keyframes strobe { 0%, 100% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 42% { opacity: 0.32; } 43% { opacity: 0; } }
 @keyframes chase { 50% { opacity: 0.18; } }
@@ -548,6 +610,7 @@ p, h1, figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
   .fire__flame { filter: blur(3px); }
+  .crawl__run { translate: 0 0; }
   .sweep, .flash, .flare, .fire__ghost, .fire__hot, .count__tick, .shot::after { display: none; }
   .beam--l { rotate: -12deg; } .beam--r { rotate: 12deg; }
   .stars .is-on svg { fill: var(--tape); stroke: var(--tape); }

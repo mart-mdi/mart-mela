@@ -7,6 +7,7 @@ import { FEST } from './data/events'
 import { Bulbs } from './components/Bulbs'
 import { Cuts } from './components/Cuts'
 import { Grain, useDepth } from './components/Depth'
+import { Shooter } from './components/Shooter'
 
 /*
  * One screen, one frame. The fest fills it as a still collage of live footage: every tile is
@@ -32,6 +33,13 @@ const TILES: ShotData[] = [
   { label: 'Bull Ride', video: 'bull', at: 't-j', focus: '50% 40%' },
   { label: 'VR Games', video: 'vr', at: 't-k', focus: '60% 40%' },
 ]
+
+const CRAWL = [
+  'Giant wheel', 'Laser tag', 'Paintball', 'Jungle bouncy', 'Bull ride', 'VR games', 'PS5 arena',
+  'Fire juggler', 'Shadow show', 'Retro musician', 'Caricature artists', 'Lakh bangle maker',
+  'Air hockey', 'Cricket bowling machine', 'Balloon shooting', 'Sumo fight', 'Candy floss',
+  'Pottery', 'Face paint', 'Food stalls', 'Unicycle', 'Stilt walker', 'A gorilla and a panda on the loose',
+].map((x) => `${x}  ◆  `).join('')
 
 export default function App() {
   const t = useCountdown(FEST.opensAt)
@@ -65,6 +73,13 @@ export default function App() {
 
       <Hud done={t.done} />
 
+      {/* a news crawl along the bottom: everything waiting inside the tape */}
+      <div className="crawl" aria-hidden="true">
+        <span className="crawl__tag">Inside the tape</span>
+        <div className="crawl__run"><p>{CRAWL}</p><p>{CRAWL}</p></div>
+      </div>
+
+      <Shooter />
       <Cuts />
       <div className="flash" aria-hidden="true" />
       {/* an anamorphic lens streak across the frame as the title catches */}
