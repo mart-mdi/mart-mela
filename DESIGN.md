@@ -33,7 +33,7 @@ Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene pow
 
 Twelve shots are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
 
-The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Ambient: slow frame push, light sweep, flames lick, embers rise, tape sheen and flutter, sirens double-flash. Performance budget: at most 11 clips decoding (6 on phones), staggered start, no filters or blend modes on footage, fire canvas at 0.7x resolution. Reduced motion: posters only, flames a static blur, no embers.
+The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Ambient: slow frame push, light sweep, two fairground spotlights swinging up from below, strings of chasing bulbs across the top, camera flashes popping in the footage out of step, fireworks bursting either side of the title every few seconds, flames lick, embers rise, the title's glow breathes and a cyan/magenta broadcast glitch splits it every ~9s, the seconds flash as they change, tape sheen and flutter, sirens double-flash. Performance budget: at most 11 clips decoding (6 on phones), staggered start, no filters or blend modes on footage, fire canvas at 0.7x resolution. Reduced motion: posters only, flames a static blur, no embers.
 
 ## Content rules
 

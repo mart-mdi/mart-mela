@@ -44,6 +44,8 @@ export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
       <p className="sr-only">Lockdown lifts in {t.days} days, {t.hours} hours and {t.mins} minutes.</p>
       {cells.map(([v, l]) => (
         <div className="count__cell" key={l} aria-hidden="true">
+          {/* a flash behind the seconds each time they change: remounted by its key, so it replays */}
+          {l === 'sec' && <span className="count__tick" key={v} />}
           <span className="count__num">{v.split('').map((d, i) => <Drum key={i} d={d} />)}</span>
           <span className="count__unit">{l}</span>
         </div>

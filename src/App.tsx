@@ -4,6 +4,7 @@ import { Hud } from './components/Hud'
 import { Countdown, Tape, useCountdown } from './components/Lockdown'
 import { Shot, type ShotData } from './components/Panel'
 import { FEST } from './data/events'
+import { Bulbs } from './components/Bulbs'
 
 /*
  * One screen, one frame. The fest fills it as a still collage of live footage: every tile is
@@ -40,8 +41,12 @@ export default function App() {
           {TILES.map((s, i) => <Shot key={s.at} s={s} order={i} />)}
         </div>
         <div className="grade" />
+        {/* two fairground spotlights swinging up from behind the stalls */}
+        <div className="beams"><span className="beam beam--l" /><span className="beam beam--r" /></div>
         <div className="sweep" />
       </div>
+
+      <Bulbs />
 
       <Tape className="tape--back" />
 

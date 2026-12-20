@@ -87,6 +87,37 @@ p, h1, figure { margin: 0; }
   animation: sweep 11s var(--ease-in-out, ease-in-out) 5s infinite;
 }
 
+/* fairground spotlights: two cones swinging up from behind the stalls. The blur is static, so it
+   is drawn once; the swing is rotate only */
+.beams { position: absolute; inset: 0; overflow: hidden; }
+.beam {
+  position: absolute;
+  bottom: -6%;
+  width: 26vw;
+  height: 125vh;
+  transform-origin: 50% 100%;
+  clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
+  background: linear-gradient(0deg, #fff2d03d 0%, #fff2d01c 45%, transparent 85%);
+  filter: blur(10px);
+  animation: swing 6.5s ease-in-out infinite alternate;
+}
+.beam--l { left: 8%; rotate: -26deg; }
+.beam--r { right: 8%; rotate: 26deg; background: linear-gradient(0deg, #ff9fd03d 0%, #ff9fd01c 45%, transparent 85%); animation-duration: 7.7s; animation-direction: alternate-reverse; }
+
+/* camera flashes going off in the crowd: each tile pops now and then, out of step */
+.shot::after { content: ''; position: absolute; inset: 0; background: #fffaf0; opacity: 0; animation: strobe 9s steps(1) infinite; }
+.t-b::after { animation-delay: 1.3s; } .t-c::after { animation-delay: 4.1s; animation-duration: 11s; }
+.t-d::after { animation-delay: 6.2s; } .t-e::after { animation-delay: 2.7s; animation-duration: 12s; }
+.t-f::after { animation-delay: 7.9s; } .t-g::after { animation-delay: 3.4s; animation-duration: 10s; }
+.t-h::after { animation-delay: 5.5s; } .t-i::after { animation-delay: 0.6s; animation-duration: 13s; }
+.t-j::after { animation-delay: 8.6s; } .t-k::after { animation-delay: 4.8s; animation-duration: 10.5s; }
+.t-a::after { animation-delay: 9.7s; }
+
+/* strings of bulbs across the top: two groups taking turns, which reads as a chase */
+.bulbs { position: absolute; top: 0; left: 0; z-index: 5; width: 100%; height: 14vw; pointer-events: none; animation: fade-in 0.6s ease-out 0.9s both; }
+.bulbs__a { animation: chase 1s steps(1) infinite; }
+.bulbs__b { animation: chase 1s steps(1) -0.5s infinite; }
+
 /* ================= the title, burning ================= */
 
 .hero {
@@ -115,7 +146,7 @@ p, h1, figure { margin: 0; }
 }
 .fire__flame, .fire__core { grid-area: 1 / 1; }
 /* WebGL flames behind the letters, reaching well above them for the fire to climb into */
-.fire__gl { position: absolute; left: -10%; width: 120%; top: -85%; height: 200%; }
+.fire__gl { position: absolute; left: -22%; width: 144%; top: -85%; height: 200%; }
 
 /* the letters: white-hot at the base, burning to red at the crown, with a dark rim so they hold
    against the flames */
@@ -128,6 +159,22 @@ p, h1, figure { margin: 0; }
   -webkit-text-stroke: 0.012em #3a0a0088;
   filter: drop-shadow(0 0 0.14em #ff5a1a80) drop-shadow(0 0.05em 0.03em #1a0500);
 }
+
+/* a glow breathing behind the title, flaring now and then like a gust hit the fire */
+.fire::before {
+  content: '';
+  position: absolute;
+  inset: -40% -12%;
+  background: radial-gradient(closest-side, #ff7a2a66, #ff3d1a22 55%, transparent);
+  opacity: 0;
+  animation: glow 3.2s ease-in-out 2.4s infinite alternate;
+}
+
+/* the broadcast glitch: a cyan and a magenta copy split off for a few frames every ~9s */
+.fire__ghost { grid-area: 1 / 1; opacity: 0; animation: glitch-c 9s steps(1) 5s infinite; }
+.fire__ghost--c { color: #3fe0ff; }
+.fire__ghost--m { color: #ff2f8e; animation-name: glitch-m; }
+.fire__core { animation: jolt 9s steps(1) 5s infinite; }
 
 /* fallback (no WebGL / reduced motion): the word smeared upward by a static SVG noise filter */
 .fire__flame {
@@ -169,6 +216,13 @@ p, h1, figure { margin: 0; }
 .drum { display: block; height: 1em; overflow: hidden; }
 .drum__strip { display: flex; flex-direction: column; transition: transform 0.5s var(--ease-out); }
 .drum__strip span { display: block; height: 1em; line-height: 1; }
+.count__tick {
+  position: absolute;
+  inset: -0.3em -0.2em 1rem;
+  background: radial-gradient(closest-side, #ffb25a59, transparent);
+  pointer-events: none;
+  animation: tick 0.7s var(--ease-out) both;
+}
 .count__unit { font: 600 0.8rem/1 var(--cond); letter-spacing: 0.14em; text-transform: uppercase; color: var(--chalk-dim); margin-top: 0.5rem; }
 .count--open { font: 900 clamp(1.6rem, 3vw, 2.6rem)/1 var(--display); text-transform: uppercase; color: var(--sun-1); }
 
@@ -330,9 +384,11 @@ p, h1, figure { margin: 0; }
   .t-g { left: -8%; top: 66%; width: 64%; height: 38%; }
   .t-j { left: 44%; top: 66%; width: 64%; height: 38%; }
   .sweep { width: 60vw; }
+  .beam { width: 70vw; height: 90vh; }
+  .beam--l { left: -12%; } .beam--r { right: -12%; }
   .fire { font-size: min(36vw, 19vh); line-height: 0.82; }
-  .fire__core > span, .fire__flame > span { display: block; }
-  .fire__gl { top: -55%; height: 160%; }
+  .fire__core > span, .fire__flame > span, .fire__ghost > span { display: block; }
+  .fire__gl { left: -40%; width: 180%; top: -45%; height: 150%; }
   .hero__facts { font-size: 0.95rem; letter-spacing: 0.16em; }
   .tape { left: -40%; width: 180%; --tape-h: 34px; }
   .tape--back { top: 29%; rotate: 16deg; }
@@ -354,6 +410,14 @@ p, h1, figure { margin: 0; }
 @keyframes push { from { scale: 1; } to { scale: 1.06; } }
 @keyframes sweep { 0% { translate: -60vw 0; } 45%, 100% { translate: 140vw 0; } }
 @keyframes sheen { 0% { translate: -100% 0; } 40%, 100% { translate: 100% 0; } }
+@keyframes swing { to { rotate: 14deg; } }
+@keyframes strobe { 0%, 100% { opacity: 0; } 40% { opacity: 0.5; } 41% { opacity: 0; } 42% { opacity: 0.32; } 43% { opacity: 0; } }
+@keyframes chase { 50% { opacity: 0.18; } }
+@keyframes glow { from { opacity: 0.45; } 92% { opacity: 0.8; } to { opacity: 1; } }
+@keyframes glitch-c { 0%, 100% { opacity: 0; translate: 0 0; } 92% { opacity: 0.85; translate: -0.05em 0.01em; } 93% { opacity: 0.6; translate: 0.03em 0; } 94% { opacity: 0; } 96% { opacity: 0.7; translate: -0.02em 0; } 97% { opacity: 0; } }
+@keyframes glitch-m { 0%, 100% { opacity: 0; translate: 0 0; } 92% { opacity: 0.85; translate: 0.05em -0.01em; } 93% { opacity: 0.6; translate: -0.03em 0; } 94% { opacity: 0; } 96% { opacity: 0.7; translate: 0.02em 0; } 97% { opacity: 0; } }
+@keyframes jolt { 0%, 100% { translate: 0 0; } 92% { translate: 0.012em 0; } 93% { translate: -0.01em 0; } 94% { translate: 0 0; } }
+@keyframes tick { from { opacity: 1; scale: 0.7; } to { opacity: 0; scale: 1.3; } }
 @keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes breathe { from { transform: scale(1); } to { transform: scale(1.08); } }
 @keyframes fade-in { from { opacity: 0; } }
@@ -386,6 +450,7 @@ p, h1, figure { margin: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .siren__red { opacity: 0.35; }
   .fire__flame { filter: blur(3px); }
-  .sweep, .flash { display: none; }
+  .sweep, .flash, .fire__ghost, .count__tick, .shot::after { display: none; }
+  .beam--l { rotate: -12deg; } .beam--r { rotate: 12deg; }
   .stars .is-on svg { fill: var(--tape); stroke: var(--tape); }
 }

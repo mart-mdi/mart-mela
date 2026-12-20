@@ -160,7 +160,7 @@ export function FireTitle({ words }: { words: string[] }) {
         m.restore()
       }
       draw('#ff0000', 0)
-      draw('#00ff00', size * 0.09)
+      draw('#00ff00', size * 0.07)
       g.viewport(0, 0, canvas.width, canvas.height)
       g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true)
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, mask)
@@ -204,6 +204,9 @@ export function FireTitle({ words }: { words: string[] }) {
       <span className="sr-only">{words.join(' ')}</span>
       {gl === false && <span className="fire__flame" aria-hidden="true">{w}</span>}
       {gl && <canvas ref={canvasRef} className="fire__gl" aria-hidden="true" />}
+      {/* two tinted copies that split off the title for a few frames every so often: a broadcast glitch */}
+      <span className="fire__ghost fire__ghost--c" aria-hidden="true">{w}</span>
+      <span className="fire__ghost fire__ghost--m" aria-hidden="true">{w}</span>
       <span className="fire__core" aria-hidden="true">{w}</span>
     </h1>
   )
