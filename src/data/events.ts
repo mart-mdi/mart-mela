@@ -19,10 +19,10 @@ export interface MelaEvent {
 
 export const FEST = {
   name: 'MART Mela',
-  date: 'Sun 17 Jan 2027',
+  date: 'Sat 16 Jan 2027',
   venue: 'MDI Gurgaon',
-  // The lockdown lifts as 17 Jan begins, IST.
-  opensAt: '2027-01-17T00:00:00+05:30',
+  // The lockdown lifts as 16 Jan begins, IST.
+  opensAt: '2027-01-16T00:00:00+05:30',
 }
 
 export const EVENTS: MelaEvent[] = [

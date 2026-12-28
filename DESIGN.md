@@ -1,6 +1,14 @@
 # MART Mela — design system
 
-Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-style, our own lettering, no Rockstar assets), taped off by police lines until 17 Jan 2027.
+Two looks share this repo. `FRONT_PAGE` in `src/data/site.ts` picks which one opens first.
+
+## Circus site (current front page, `src/circus/`)
+
+Built from MART's mockup PDF: scalloped red and marigold awning, cream ground, tent-arch zone cards, dashed ticket cards. Rye for display, Baloo 2 for everything else; colours are the variables at the top of `circus.css`. Pages: home, `#/games`, `#/pass`, `#/faq`. Phones split the games form into two steps and offer "Save ticket" instead of printing. The barcode is decorative.
+
+# Lockdown teaser (`#/teaser`, `src/App.tsx`)
+
+Phase 1 is one locked screen: a photoreal key-art collage of the fest (GTA VI-style, our own lettering, no Rockstar assets), taped off by police lines until 16 Jan 2027.
 
 ## Composition
 
@@ -33,7 +41,7 @@ Radio call types in ("All units — MDI Gurgaon — seal it off"), the scene pow
 
 Twelve shots are muted looping video clips (public/video, Mixkit placeholders): poster frame first, clip loads only when on screen, fades in once playing, pauses off screen. Phones get lighter wheel/fire clips. Reduced motion or Save-Data keeps the posters.
 
-The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Play: the page is a range. A crosshair cursor on desktop; click or tap anywhere and a paintball splats on the camera lens (random paint colour, fades in ~2.6s, eight max) with a firework bursting at the same spot. Poke the tape four times within 4s and the fifth wanted star lights red with a NICE TRY / Still locked till 17.01.27 stamp. A news crawl along the bottom lists every event inside the tape (no times). The title is extruded: a dark block stepped down behind the gradient face.
+The scene powers on like stadium lights, tapes slap in, the padlock rattles every few seconds. Play: the page is a range. A crosshair cursor on desktop; click or tap anywhere and a paintball splats on the camera lens (random paint colour, fades in ~2.6s, eight max) with a firework bursting at the same spot. Poke the tape four times within 4s and the fifth wanted star lights red with a NICE TRY / Still locked till 16.01.27 stamp. A news crawl along the bottom lists every event inside the tape (no times). The title is extruded: a dark block stepped down behind the gradient face.
 
 Trailer cuts: every ~13s the screen punches into three events in a row (1280px stills in public/cuts, pushed in with a white hit), each with a giant yellow skewed title card and an outlined echo, then snaps back. Overlays: film grain, warm light leaks at two corners, an anamorphic lens streak on ignition, countdown in dark cards with yellow tape-coloured tops. Depth: on desktop the layers slide against each other with the mouse (scene back, title and front tape forward). Fire: catches left to right, taller tongues, smoke wisps above, a white-hot flicker inside the letters. Ambient: slow frame push, light sweep, two fairground spotlights swinging up from below, strings of chasing bulbs across the top, camera flashes popping in the footage out of step, fireworks bursting either side of the title every few seconds, flames lick, embers rise, the title's glow breathes and a cyan/magenta broadcast glitch splits it every ~9s, the seconds flash as they change, tape sheen and flutter, sirens double-flash. Performance budget: at most 11 clips decoding (6 on phones), staggered start, no filters or blend modes on footage, fire canvas at 0.7x resolution. Reduced motion: posters only, flames a static blur, no embers.
 

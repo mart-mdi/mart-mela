@@ -61,7 +61,7 @@ export function Cuts() {
       <img className="cut__img" src={`${base}cuts/${v}.jpg`} alt="" />
       <p className="cut__card">
         <span className="cut__word" data-word={name}>{name}</span>
-        <span className="cut__meta">Unlocks 17.01.27</span>
+        <span className="cut__meta">Unlocks 16.01.27</span>
       </p>
     </div>
   )
