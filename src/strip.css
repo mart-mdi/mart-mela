@@ -1,0 +1,29 @@
+/* The live strip: a night-match scoreboard. Pages already leave room for --nav-h at the top. */
+:root:has(.strip) { --nav-h: calc(46px + env(safe-area-inset-top)); }
+.strip { position: fixed; inset: 0 0 auto; z-index: 30; padding-top: env(safe-area-inset-top); background: #0a0710; font-family: var(--cond); color: var(--chalk); box-shadow: 0 8px 18px #0009; }
+.strip__bar { width: 100%; height: 46px; padding: 0 var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; border: 0; border-bottom: 2px solid #c98b2a; background: linear-gradient(180deg, #1d1428, #0a0710); color: inherit; font: 600 1.15rem/1 var(--cond); text-align: left; cursor: pointer; }
+.strip__bar:focus-visible, .strip a:focus-visible { outline: 3px solid var(--sea); outline-offset: -4px; }
+.strip__item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0.6rem; animation: strip-in 0.24s var(--ease-out); }
+.strip__text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip b { padding: 0.28rem 0.45rem; border-radius: 3px; background: #3a2d49; color: var(--chalk); font: 700 1rem/1 var(--cond); }
+/* the number, like a lamp board */
+.strip__item strong, .strip em { color: var(--tape); font: 700 1.35rem/1 var(--cond); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.strip__bar i { color: var(--chalk-dim); font: 600 1rem/1 var(--cond); }
+.strip__bar--hot { border-color: var(--tape); background: linear-gradient(180deg, #6d1020, #3a0610); }
+.strip__bar--hot b { background: var(--tape); color: var(--ink); }
+.strip ul { margin: 0; padding: 0.3rem var(--pad) 0.8rem; max-height: calc(100dvh - 46px - var(--tabbar-h) - 70px); overflow-y: auto; list-style: none; background: #0a0710; border-bottom: 2px solid #c98b2a; }
+.strip ul[hidden] { display: none; }
+.strip li + li { border-top: 1px solid #ffffff24; }
+.strip a { min-height: 62px; padding: 0.55rem 0; display: grid; grid-template-columns: 5.4rem minmax(0, 1fr) auto; align-items: center; gap: 0.7rem; color: inherit; text-decoration: none; }
+.strip a b { justify-self: start; }
+.strip a span { display: grid; gap: 0.25rem; font: 500 1rem/1.2 var(--body); color: var(--chalk-dim); }
+.strip a span strong { font: 600 1.15rem/1.15 var(--body); color: var(--chalk); }
+.strip em { font-style: normal; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes strip-in { from { opacity: 0; transform: translateY(60%); } }
+@media (min-width: 900px) { .strip__bar, .strip ul { padding-inline: max(var(--pad), calc(50vw - 380px)); } }
+@media (prefers-reduced-motion: reduce) { .strip__item { animation: none; } }
+
+/* the notification switch on the booking page */
+.bell { display: grid; gap: 0.6rem; justify-items: start; max-width: 44rem; margin-bottom: 1.4rem; padding: 0.9rem 1rem; border-radius: 6px; background: #1c1526; }
+.bell p { margin: 0; }

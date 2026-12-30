@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { rpc, when, type Booking, type MelaEvent, type State } from '../booking/api'
+import { rpc, slotName, when, type Booking, type MelaEvent, type State } from '../booking/api'
+import { Bell } from '../booking/Bell'
 import { Gate } from '../booking/Gate'
 import { mmss, Passes, SavedPasses, statusNow } from '../booking/Passes'
 import { keep, keepPage } from '../booking/saved'
@@ -42,6 +43,7 @@ function Inside({ s, email, reload }: { s: State; email: string; reload: () => P
   if (!s.profile || editing) return <Profile s={s} done={async () => { await reload(); setEditing(false) }} />
   const live = s.bookings.filter((b) => LIVE.includes(statusNow(b, now)))
   const passes = view === 'passes' || (view !== 'events' && s.bookings.length > 0) // passes come first once there is anything to show
+  const bell = s.push_key && <section><Bell pushKey={s.push_key} /></section> // under the passes: at the door the pass comes first
   return (
     <>
       <section className="who">
@@ -52,12 +54,14 @@ function Inside({ s, email, reload }: { s: State; email: string; reload: () => P
         {!passes && <p>Booking as <strong>{s.profile.name}</strong>, {s.profile.roll} <button className="link" onClick={() => setEditing(true)}>Edit</button></p>}
         {s.admin && <p><a className="link" href="#/desk">Open the MART desk</a></p>}
       </section>
+      {!passes && bell}
       {passes ? <section><Passes s={s} now={now} reload={reload} />{!live.length && <p><a className="btn" href="#/book?v=events">Pick an event</a></p>}</section> : (
         <section className="events">
-          {s.events.map((e) => <Event key={e.id} e={e} b={s.bookings.find((b) => b.event === e.id && LIVE.includes(statusNow(b, now)))} now={now} reload={reload} booked={toPasses} />)}
+          {s.events.map((e) => <Event key={e.id} e={e} asked={s.follows.includes(e.id)} b={s.bookings.find((b) => b.event === e.id && LIVE.includes(statusNow(b, now)))} now={now} reload={reload} booked={toPasses} />)}
           {!s.events.length && <p>No events are set up yet.</p>}
         </section>
       )}
+      {passes && bell}
     </>
   )
 }
@@ -88,11 +92,15 @@ function Profile({ s, done }: { s: State; done: () => Promise<void> }) {
   )
 }
 
-function Event({ e, b, now, reload, booked }: { e: MelaEvent; b?: Booking; now: number; reload: () => Promise<void>; booked: () => void }) {
+function Event({ e, asked, b, now, reload, booked }: { e: MelaEvent; asked: boolean; b?: Booking; now: number; reload: () => Promise<void>; booked: () => void }) {
   const [busy, setBusy] = useState(0), [err, setErr] = useState('')
   const opens = e.opens_at ? Date.parse(e.opens_at) : Infinity
   const open = now >= opens && !(e.closes_at && now >= Date.parse(e.closes_at))
 
+  async function remind() {
+    setBusy(-1); setErr('')
+    try { await rpc('follow', { p_event: e.id, p_on: !asked }, 3); await reload() } catch (x) { setErr((x as Error).message) } finally { setBusy(0) }
+  }
   async function run(id: number, job: () => Promise<unknown>) {
     setBusy(id); setErr('')
     try { await job(); await reload(); booked() } catch (x) { setErr((x as Error).message) } finally { setBusy(0) }
@@ -103,7 +111,7 @@ function Event({ e, b, now, reload, booked }: { e: MelaEvent; b?: Booking; now: 
       <h2>{e.name}</h2>
       <p className="ev__price">{e.price ? `₹${e.price}` : 'Free'}</p>
       <div className="ev__body">
-        {b ? <p className="big">{e.slots.find((t) => t.id === b.slot)?.label}: {SHORT[b.status]}. <a className="link" href="#/book?v=passes">Open in My passes</a></p> : (
+        {b ? <p className="big">{e.slots.filter((t) => t.id === b.slot).map(slotName)}: {SHORT[b.status]}. <a className="link" href="#/book?v=passes">Open in My passes</a></p> : (
           <>
             {open ? (
               <>
@@ -111,13 +119,16 @@ function Event({ e, b, now, reload, booked }: { e: MelaEvent; b?: Booking; now: 
                 <div className="slots">
                   {e.slots.map((t) => (
                     <button key={t.id} className="slot" disabled={!!busy} onClick={() => void run(t.id, () => rpc('claim', { p_slot: t.id }, 4))}>
-                      <strong>{t.label}</strong>
+                      <strong>{slotName(t)}</strong>
                       <span>{busy === t.id ? 'Booking…' : t.left > 0 ? `${t.left} left` : 'Full, join waitlist'}</span>
                     </button>
                   ))}
                 </div>
               </>
             ) : <p>{opens === Infinity ? 'Opening time to be announced.' : now < opens ? <>Opens {when(e.opens_at!)}{opens - now < 3_600_000 && <strong className="tick"> in {mmss(opens - now)}</strong>}</> : 'Booking has closed.'}</p>}
+            {now < opens && (asked
+              ? <p>We will remind you. <button className="link" disabled={!!busy} onClick={() => void remind()}>Stop</button></p>
+              : <p><button className="btn btn--ghost" disabled={!!busy} onClick={() => void remind()}>Remind me</button></p>)}
           </>
         )}
         {err && <p role="alert">{err}</p>}

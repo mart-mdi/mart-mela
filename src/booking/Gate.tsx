@@ -2,6 +2,8 @@ import { Tape } from '../components/Lockdown'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { isLocal, rpc, signInGoogle, signInLocal, signOut, whoAmI, type State } from './api'
 import { renderGoogleButton } from './google'
+import { mark, publish } from './live'
+import { pushOff } from './push'
 import { forget, kept } from './saved'
 
 type Seen = { step: 'loading' } | { step: 'out' } | { step: 'error'; text: string } | { step: 'refused'; email: string } | { step: 'in'; email: string; state: State }
@@ -12,8 +14,9 @@ export function Gate({ title, bare, saved, children }: { title: string; bare?: b
   const reload = useCallback(async () => {
     try {
       const email = await whoAmI()
-      if (!email) return setSeen({ step: 'out' })
+      if (!email) { mark(false); return setSeen({ step: 'out' }) }
       const state = await rpc<State | { allowed: false }>('my_state', {}, 4)
+      mark(state.allowed); publish(state.allowed ? state : null)
       setSeen(state.allowed ? { step: 'in', email, state } : { step: 'refused', email })
     } catch (e) {
       // keep what is on screen if we already have it
@@ -22,7 +25,7 @@ export function Gate({ title, bare, saved, children }: { title: string; bare?: b
   }, [])
   useEffect(() => { void reload() }, [reload])
 
-  const leave = async () => { await signOut(); forget(); await reload() }
+  const leave = async () => { await pushOff().catch(() => {}); await signOut(); forget(); publish(null); await reload() }
   const wall = (h: string, body: ReactNode) => <main id="main" tabIndex={-1} className="page desk"><section className="wall"><h1>{h}</h1>{body}{bare && <p><a className="link" href="#/">Back to the main site</a></p>}</section></main>
 
   // passes kept on this phone show at once, and stay if the network never answers

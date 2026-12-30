@@ -14,6 +14,7 @@ import { Sponsors } from './pages/Sponsors'
 const Home = lazy(() => import('./App'))
 const Book = lazy(() => import('./pages/Book'))
 const Desk = lazy(() => import('./pages/Desk'))
+const Strip = lazy(() => import('./booking/Strip')) // only for phones where someone is signed in
 
 const TABS = [
   { to: '#/about', name: 'About', clip: 'booth', focus: '70% 50%', title: 'About us · MART Mela', page: <About /> },
@@ -38,6 +39,12 @@ const find = () => {
 
 export default function Site() {
   const [tab, setTab] = useState(find)
+  const [member, setMember] = useState(() => localStorage.getItem('mela-live') === '1')
+  useEffect(() => {
+    const on = () => setMember(localStorage.getItem('mela-live') === '1')
+    window.addEventListener('mela-live', on)
+    return () => window.removeEventListener('mela-live', on)
+  }, [])
   const first = useRef(true)
   const shown = useRef(tab)
 
@@ -77,6 +84,7 @@ export default function Site() {
         <Marquee tabs={TABS} current={at < 0 ? TABS.length - 1 : at} />
         <p className="tabs__date" aria-hidden="true">Sat 16 Jan 2027</p>
       </nav>}
+      {member && tab.to !== '#/desk' && <Suspense><Strip /></Suspense>}
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
     </>
   )

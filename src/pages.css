@@ -191,7 +191,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .page .pile h3 { max-width: 9ch; font-size: clamp(3.6rem, 13vw, 9rem); line-height: 0.84; }
 /* the characters on the posters: transform and opacity only, paused off screen */
 .mascot { position: absolute; right: clamp(1.5rem, 7vw, 8rem); top: 50%; width: min(34vw, 46svh); translate: 0 -50%; overflow: visible; }
-@media (max-width: 760px) { .pile li { gap: 0.7rem; } .mascot { position: static; translate: none; align-self: flex-end; flex: none; width: min(42vw, 22svh); } }
+@media (max-width: 760px) { .mascot { position: static; translate: none; } }
 .mascot * { transform-box: fill-box; transform-origin: 50% 100%; animation-play-state: paused; }
 .mascot.is-on * { animation-play-state: running; }
 .m-2 { animation-delay: 0.18s !important; } .m-3 { animation-delay: 0.36s !important; }
@@ -219,6 +219,13 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 @keyframes m-squash { 0%, 69%, 84%, 100% { transform: none; } 73% { transform: scale(1.06, 0.8); } }
 @keyframes m-hit { 0%, 69% { opacity: 0; transform: scale(0.7); } 72% { opacity: 1; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(1.15); } }
 .pile p { max-width: 40ch; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.35; font-weight: 600; }
+/* phones: only as tall as what is on it, with the character beside the title */
+@media (max-width: 760px) {
+  .pile li { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 0.8rem; padding: 1.5rem 1.3rem 1.6rem; }
+  .page .pile h3 { font-size: clamp(2.7rem, 13vw, 4.4rem); }
+  .pile .mascot { width: min(32vw, 150px); }
+  .pile p { grid-column: 1 / -1; font-size: 1.15rem; }
+}
 .page .cause { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(4rem, 9vw, 7rem); min-height: 80svh; padding-block: 9rem 3rem; display: grid; align-content: end; gap: 1.1rem; }
 .cause img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .cause::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #07050c 0%, #07050c33 22%, #07050c40 40%, #07050cf0 82%); }

@@ -26,9 +26,9 @@ const route = () => new URLSearchParams(location.hash.split('?')[1])
 export default function Desk() {
   useEffect(() => {
     // lets crew add the desk, not the public site, to their home screen
-    const l = Object.assign(document.createElement('link'), { rel: 'manifest', href: './desk.webmanifest' })
-    document.head.append(l)
-    return () => l.remove()
+    const l = document.querySelector<HTMLLinkElement>('link[rel=manifest]')!, was = l.href
+    l.href = './desk.webmanifest'
+    return () => { l.href = was }
   }, [])
   return (
     <Gate title="MART desk" bare>

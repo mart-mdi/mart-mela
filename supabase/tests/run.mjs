@@ -136,6 +136,28 @@ async function rules() {
   assert.equal((await as(m1, 'select my_state()')).bookings[0].status, 'cancelled', 'told that MART cancelled it')
   const own = await claim(m1, gift); assert.equal(own.status, 'confirmed'); await as(m1, 'select cancel_booking($1)', [own.id])
   assert.equal((await as(m1, 'select my_state()')).bookings.some((b) => b.id === own.id), false, 'my own cancellation needs no notice')
+  // live: reminders and booking news reach only phones that asked, once each
+  const n1 = person('N1'), n2 = person('N2'), n3 = person('N3'); await enrol([n1, n2, n3])
+  const [only] = await event('news', 0, [1]), K = 'B'.repeat(87), A = 'a'.repeat(22), at = (n) => `https://fcm.googleapis.com/fcm/send/${n}`
+  await as(n1, 'select push_on($1, $2, $3)', [at('n1'), K, A]); await as(n2, 'select push_on($1, $2, $3)', [at('n2'), K, A])
+  await refuse(as(n1, 'select push_on($1, $2, $3)', ['https://evil.example/fcm.googleapis.com/', K, A]), /push_unknown/)
+  const seat = await claim(n1, only); assert.equal((await claim(n2, only)).status, 'waitlist')
+  await as(n1, 'select cancel_booking($1)', [seat.id])
+  const { rows: [{ secret }] } = await pool.query('select secret from push_config')
+  const next = async (k = secret) => (await pool.query('select push_next($1, 50) j', [k])).rows[0].j
+  await refuse(next('guess'), /not_sender/)
+  const batch = await next(); assert.deepEqual(batch.map((n) => [n.title, n.to[0].endpoint]), [['You got a seat', at('n2')]], 'n1 cancelled it themselves, so only n2 hears')
+  assert.equal((await next()).length, 0, 'never handed out twice')
+  await pool.query('select push_done($1, $2, $3)', [secret, batch.map((n) => n.id), []])
+  await as(admin, `select admin_save_event($1)`, [JSON.stringify({ id: 'soon', name: 'Soon', price: 0, opens_at: new Date(Date.now() + 5 * 60e3).toISOString(), hold_minutes: 15, promote_minutes: 60, is_new: true })])
+  await as(n1, 'select follow($1, true)', ['soon']); await as(n3, 'select follow($1, true)', ['soon'])
+  await as(admin, 'select admin_save_slot($1, $2, $3, $4, $5)', ['news', only, 'S0', 1, new Date(Date.now() + 20 * 60e3).toISOString()])
+  await pool.query('select reminders()'); await pool.query('select reminders()')
+  const due = await next(); assert.deepEqual(due.map((n) => n.to[0].endpoint + n.title.split(' at ')[0]).sort(), [at('n1') + 'Soon opens', at('n2') + 'news starts'].sort(), 'n3 never turned notifications on')
+  assert.ok((await as(n1, 'select my_state()')).follows.includes('soon'))
+  await as(n3, 'select push_on($1, $2, $3)', [at('n1'), K, A]); await pool.query('select push_done($1, $2, $3)', [secret, due.map((n) => n.id), [at('n2')]])
+  assert.deepEqual((await pool.query("select count(*)::int c from push_subs where user_id = any ($1)", [[n1.sub, n2.sub]])).rows[0].c, 0, 'a shared phone follows its last account; a dead one is dropped')
+  await refuse(as(n1, 'select * from push_config'), /permission denied/)
   // desk team: crew run the day, leads run the money and the list
   const crew = person('C1', 'crew@mdi.ac.in'); await enrol([crew])
   await refuse(as(crew, 'select admin_state()'), /not_admin/)

@@ -1,4 +1,4 @@
-import type { Booking, State } from './api'
+import { slotName, type Booking, type State } from './api'
 
 /** Passes kept on this phone, so they open at the gate even when the network is jammed. */
 export interface SavedPass { id: string; code: string; event: string; slot: string; used: boolean }
@@ -6,8 +6,8 @@ export interface Saved { at: string; email: string; name: string; roll: string; 
 const KEY = 'mela-passes', SEEN = 'mela-seen'
 
 export const placeOf = (s: State, b: Booking) => {
-  const e = s.events.find((x) => x.id === b.event)
-  return { event: e?.name ?? b.event, slot: e?.slots.find((t) => t.id === b.slot)?.label ?? '' }
+  const e = s.events.find((x) => x.id === b.event), t = e?.slots.find((x) => x.id === b.slot)
+  return { event: e?.name ?? b.event, slot: t ? slotName(t) : '' }
 }
 export function keep(s: State, email: string) {
   if (!s.profile) return
@@ -18,7 +18,7 @@ export function keep(s: State, email: string) {
 export function kept(): Saved | null {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null; return s?.passes.length ? s : null } catch { return null }
 }
-export const forget = () => { localStorage.removeItem(KEY); localStorage.removeItem(SEEN) }
+export const forget = () => { localStorage.removeItem(KEY); localStorage.removeItem(SEEN); localStorage.removeItem('mela-queue') }
 
 /** The status each booking had the last time this phone looked, to point out what MART changed since. */
 export const lastSeen = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(SEEN) ?? '{}') as Record<string, string> } catch { return {} } }

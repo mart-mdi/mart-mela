@@ -10,7 +10,7 @@ export function Events({ d, run, busy }: P) {
   const queue = (id: number) => d.bookings.filter((b) => b.slot_id === id && b.status === 'waitlist').length
   return (
     <>
-      <p>Leave the opening time empty to keep an event locked. Times are IST.</p>
+      <p>Leave the opening time empty to keep an event locked. Times are IST. Slot start times show only to signed-in students, who get a reminder 30 minutes before.</p>
       {d.events.map((e) => (
         <details key={e.id} className="edit">
           <summary>{e.name}<span>{e.opens_at ? `Opens ${when(e.opens_at)}` : 'Locked'}</span></summary>
@@ -21,10 +21,11 @@ export function Events({ d, run, busy }: P) {
                 <form className="form form--row" onSubmit={(ev) => {
                   ev.preventDefault()
                   const form = ev.currentTarget, f = new FormData(form)
-                  void run('admin_save_slot', { p_event: e.id, p_id: t?.id ?? null, p_label: f.get('label'), p_capacity: Number(f.get('cap')) }).then((ok) => { if (ok && !t) form.reset() })
+                  void run('admin_save_slot', { p_event: e.id, p_id: t?.id ?? null, p_label: f.get('label'), p_capacity: Number(f.get('cap')), p_starts: fromIst(f.get('starts')) }).then((ok) => { if (ok && !t) form.reset() })
                 }}>
                   <label>{t ? 'Slot' : 'New slot'}<input name="label" required defaultValue={t?.label} /></label>
                   <label>Seats<input name="cap" type="number" min={0} required defaultValue={t?.capacity} /></label>
+                  <label>Starts (IST)<input name="starts" type="datetime-local" defaultValue={toIst(t?.starts_at ?? null)} /></label>
                   <button className="btn btn--ghost" disabled={busy}>{t ? 'Save' : 'Add slot'}</button>
                   {t && <p>{used(t.id)} taken, {queue(t.id)} waiting</p>}
                 </form>

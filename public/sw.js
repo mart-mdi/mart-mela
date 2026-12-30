@@ -28,3 +28,18 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(r.url, { cacheName: KEEP }).then((hit) => hit ?? fetch(r)))
   }
 })
+
+self.addEventListener('push', (e) => {
+  let n = {}
+  try { n = e.data.json() } catch { /* still has to show something */ }
+  e.waitUntil(self.registration.showNotification(n.title ?? 'MART Mela', { body: n.body ?? 'There is news about your bookings.', tag: n.tag, renotify: !!n.tag, icon: './mela-icon.png' }))
+})
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const to = new URL(e.notification.tag?.startsWith('open:') ? './#/book?v=events' : './#/book?v=passes', self.registration.scope).href
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (all) => {
+    const w = all.find((c) => c.url.startsWith(self.registration.scope) && !c.url.includes('#/desk'))
+    if (!w) return self.clients.openWindow(to)
+    await w.focus(); return w.navigate(to).catch(() => self.clients.openWindow(to))
+  }))
+})

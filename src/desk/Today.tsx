@@ -1,4 +1,4 @@
-import { when, type Today as T } from '../booking/api'
+import { slotName, when, type Today as T } from '../booking/api'
 import { go, many, rupees } from './shared'
 
 const state = (e: T['events'][number], now: number) => {
@@ -38,7 +38,7 @@ export function Today({ t, lead }: { t: T; lead: boolean }) {
           <ul>
             {e.slots.map((s) => (
               <li key={s.id}><button onClick={() => go('people', { s: String(s.id) })}>
-                <span className="board__slot">{s.label}</span>
+                <span className="board__slot">{slotName(s)}</span>
                 <span className="board__bar" aria-hidden="true"><i style={{ scale: `${s.capacity ? Math.min(1, s.taken / s.capacity) : 0} 1` }} /><b style={{ scale: `${s.capacity ? Math.min(1, s.here / s.capacity) : 0} 1` }} /></span>
                 <span className="board__n">{s.taken}/{s.capacity}{s.taken >= s.capacity && s.capacity > 0 && ' full'}</span>
                 <span className="board__more">{[s.here && `${s.here} here`, s.waiting && `${s.waiting} waiting`, s.to_check && `${s.to_check} to check`].filter(Boolean).join(', ')}</span>

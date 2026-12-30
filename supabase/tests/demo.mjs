@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import pg from 'pg'
 import { createServer as vite } from 'vite'
 import { as, startPg } from './pg.mjs'
+import { send as sendPush } from '../functions/push/index.ts'
 
 const { db, conn, stop } = await startPg(54392)
 const pool = new pg.Pool({ ...conn, max: 10 })
@@ -33,7 +34,12 @@ http(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname)
   if (req.method === 'GET') return send(shots.has(path) ? 200 : 404, shots.get(path), 'image/jpeg')
   const chunks = []; for await (const c of req) chunks.push(c)
-  const body = Buffer.concat(chunks), email = req.headers['x-user'], who = { sub: uid(email), email, app_metadata: { provider: 'google' } }
+  const body = Buffer.concat(chunks)
+  if (path.startsWith('/rest/v1/rpc/push_')) { // the notification sender, which has its own secret
+    const p = JSON.parse(body.toString()), k = Object.keys(p)
+    try { return send(200, JSON.stringify((await pool.query(`select ${path.slice(13)}(${k.map((n, i) => `${n} => $${i + 1}`).join(', ')}) j`, Object.values(p))).rows[0].j || null)) } catch (e) { return send(400, JSON.stringify({ message: e.message })) }
+  }
+  const email = req.headers['x-user'], who = { sub: uid(email), email, app_metadata: { provider: 'google' } }
   try {
     await db.query('insert into auth.users values ($1) on conflict do nothing', [who.sub])
     if (path === '/uid') return send(200, JSON.stringify({ uid: who.sub }))
@@ -42,7 +48,7 @@ http(async (req, res) => {
       shots.set(path, body); return send(200, '{}')
     }
     const fn = path.slice(5), args = JSON.parse(body.toString() || '{}'), names = Object.keys(args)
-    if (![fn, ...names].every((n) => /^[a-z_]+$/.test(n))) return send(400, '{}')
+    if (![fn, ...names].every((n) => /^[a-z0-9_]+$/.test(n))) return send(400, '{}')
     const out = await as(pool, who, `select ${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(', ')})`, Object.values(args).map((v) => (Array.isArray(v) ? JSON.stringify(v) : v))) // pg would send a list as a Postgres array
     send(200, JSON.stringify(out ?? null))
   } catch (e) { send(400, JSON.stringify({ message: e.message })) }
@@ -51,5 +57,9 @@ http(async (req, res) => {
 process.env.VITE_LOCAL_DB = 'http://localhost:5182'
 const site = await vite({ server: { port: 5181, strictPort: true } })
 await site.listen()
+// what pg_cron does on Supabase, only more often
+const { rows: [{ secret }] } = await db.query('select secret from push_config')
+const beat = async () => { try { await pool.query('select sweep(), reminders()'); await sendPush('http://localhost:5182', 'demo', secret) } catch (e) { console.error('sender', e.message) } }
+await beat(); setInterval(beat, 10_000)
 console.log('demo ready on http://localhost:5181/#/book')
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, async () => { await site.close(); await pool.end(); await stop(); process.exit(0) })

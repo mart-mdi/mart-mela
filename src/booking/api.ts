@@ -2,9 +2,10 @@ import { createClient } from '@supabase/supabase-js'
 
 export type Status = 'held' | 'review' | 'confirmed' | 'waitlist' | 'cancelled' | 'expired' | 'rejected'
 export interface Booking { id: string; event: string; slot: number; status: Status; hold_until: string | null; amount: number; code: string; checked_in: boolean; by_mart: boolean; ahead: number | null }
-export interface Slot { id: number; label: string; left: number }
+export interface Slot { id: number; label: string; starts: string | null; left: number }
 export interface MelaEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: Slot[] }
 export interface State {
+  follows: string[]; push_key: string | null
   allowed: true; admin: boolean; lead: boolean; demo: boolean; now: string
   upi: { id: string | null; name: string | null }
   profile: { name: string; roll: string; phone: string } | null
@@ -14,7 +15,7 @@ export interface Row {
   id: string; event_id: string; slot_id: number; name: string; roll_no: string; phone: string | null; email: string | null; status: Status
   amount: number; utr: string | null; screenshot: string | null; code: string; added_by: string | null; checked_in_at: string | null; checked_in_by: string | null; decided_by: string | null; created_at: string
 }
-export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; promote_minutes: number; slots: { id: number; label: string; capacity: number }[] }
+export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; promote_minutes: number; slots: { id: number; label: string; capacity: number; starts_at: string | null }[] }
 export interface DeskState { open_to_all: boolean; team: { email: string; lead: boolean }[]; testers: string[]; events: DeskEvent[]; bookings: Row[] }
 
 const LOCAL = import.meta.env.VITE_LOCAL_DB as string | undefined // npm run demo
@@ -48,6 +49,7 @@ const SAY: Record<string, string> = {
   no_booking: 'No booking matches that code.',
   has_bookings: 'People have booked this, so it cannot be removed. Set its seats to 0 to stop new bookings.',
   bad_upi: 'Check the UPI ID. It looks like name@bank.',
+  push_unknown: 'Notifications do not work in this browser. Try Chrome.',
   bad_payee: 'Enter the name people should see when they pay.',
   slots_event_id_label_key: 'This event already has a slot with that name.',
   too_many_jobs: 'The list is full. Remove some finished jobs first.',
@@ -132,6 +134,9 @@ export async function shotUrl(path: string): Promise<string> {
   return data.signedUrl
 }
 
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, '\u00a0')
+/** "Slot 2, 3:00 pm" once MART has set the time. */
+export const slotName = (t: { label: string; starts: string | null }) => (t.starts ? `${t.label}, ${clock(t.starts)}` : t.label)
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
@@ -139,5 +144,5 @@ export interface Job { id: number; title: string; place: string | null; owner: s
 /** The desk's live numbers. Small, because every open desk asks for it twice a minute. */
 export interface Today {
   now: string; open_to_all: boolean; people: number; received: number; claimed: number; jobs: Job[]
-  events: { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: { id: number; label: string; capacity: number; taken: number; waiting: number; to_check: number; confirmed: number; here: number }[] }[]
+  events: { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: { id: number; label: string; starts: string | null; capacity: number; taken: number; waiting: number; to_check: number; confirmed: number; here: number }[] }[]
 }

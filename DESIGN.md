@@ -51,5 +51,7 @@ Five hash-routed tabs in `src/Site.tsx`: one bar at the bottom of every screen, 
 - Paper colours: tape yellow, #ff6a88, sea, #ff8a3d, chalk, always with ink text. Tilt stays under 3 degrees so text reads.
 - Booking (`#/book`) is tickets and stubs in the same colours, with no video or WebGL, because it carries the registration rush. Once a student has a booking it opens on My passes (`src/passes.css`): unpaid seats first, then yellow torn-stub tickets, then what is waiting or over. A pass opens full screen, QR on white, and works without internet.
 - The MART desk (`#/desk`, `src/desk.css`) is its own app: no fest tab bar, its own bar (Today, People, Scan, Payments, Jobs) and a More page. Calm on purpose. Barlow for everything but the page name and the scan verdict; yellow means "tap" or "you are here", green "in", red "stop".
+- The live strip (`src/booking/Strip.tsx`, `src/strip.css`) is a scoreboard fixed to the top of every page for signed-in students: dark lamp board, tape-yellow numbers, red only when something is pressing. It reserves its own height through `--nav-h`. It never shows on the desk or to visitors.
+- On phones the About posters are only as tall as their content, with the character beside the title.
 - Register is a stall with its shutter down. Swap `src/pages/Register.tsx` when registration opens.
 - Photos in `public/img` are stock placeholders; replace under the same names.

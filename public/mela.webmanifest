@@ -1,0 +1,2 @@
+{ "id": "./#/book", "name": "MART Mela", "short_name": "MART Mela", "start_url": "./#/book", "scope": "./", "display": "standalone", "background_color": "#0d0a12", "theme_color": "#0d0a12",
+  "icons": [{ "src": "./mela-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }
