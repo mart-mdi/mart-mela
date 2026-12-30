@@ -13,6 +13,7 @@ export const ZONES: { key: Zone; name: string; blurb: string }[] = [
 ]
 
 export type ArtKey =
+  | 'arcade' | 'perfume'
   | 'fire' | 'shadow' | 'retro' | 'jungle' | 'mouse' | 'bull' | 'caricature' | 'bangle'
   | 'hockey' | 'cricket' | 'balloon' | 'sumo' | 'candy' | 'pottery' | 'unicycle'
   | 'booths' | 'gorilla' | 'stilt' | 'panda' | 'laser' | 'paintball' | 'vr' | 'ps5' | 'facepaint' | 'food'
@@ -28,7 +29,7 @@ export interface MelaEvent {
   /** Clip in public/video that plays on the event's card. Only the light ones (about 1 MB or less). */
   clip?: string
   /** How much of the photo wall it takes. */
-  span?: 'lead' | 'wide' | 'tall'
+  span?: 'lead' | 'wide' | 'tall' | 'full'
 }
 
 export const FEST = {
@@ -53,14 +54,16 @@ export const EVENTS: MelaEvent[] = [
   { id: 'cricket', name: 'Cricket Bowling Machine', line: 'Face the machine. Keep your stumps.', zone: 'games', heat: 4, photo: 'img/cricket.jpg', span: 'wide' },
   { id: 'balloon', name: 'Balloon Shooting', line: 'Aim. Pop. Brag.', zone: 'games', heat: 3, photo: 'cuts/balloons.jpg' },
   { id: 'hockey', name: 'Air Hockey', line: 'Best of seven. No mercy.', zone: 'games', heat: 3, photo: 'img/hockey.jpg' },
+  { id: 'arcade', name: 'Arcade Games', line: 'One more go. Then one more.', zone: 'games', heat: 3, span: 'full' },
   { id: 'pottery', name: 'Pottery', line: 'Get your hands on the wheel.', zone: 'crafts', heat: 2, photo: 'img/pottery.jpg', span: 'lead' },
   { id: 'caricature', name: 'Caricature', line: 'Three artists. One big head. Yours.', zone: 'crafts', heat: 1, photo: 'img/caricature.jpg' },
   { id: 'bangle', name: 'Lakh Bangle Maker', line: 'Watch it made. Wear it home.', zone: 'crafts', heat: 1, photo: 'img/bangle.jpg', span: 'wide' },
+  { id: 'perfume', name: 'Perfume Making', line: 'Mix a scent nobody else has.', zone: 'crafts', heat: 1 },
   { id: 'facepaint', name: 'Face Paint', line: 'Leave looking like someone else.', zone: 'crafts', heat: 1, photo: 'cuts/facepaint.jpg', clip: 'facepaint' },
   { id: 'food', name: 'Food Stalls', line: 'Eat your way round the mela.', zone: 'food', heat: 2, photo: 'img/food.jpg', span: 'wide' },
   { id: 'candy', name: 'Candy Floss', line: 'Pink clouds, on a stick.', zone: 'food', heat: 1, photo: 'cuts/candy.jpg', clip: 'candy', span: 'wide' },
 
-  { id: 'booths', name: 'Photo Booths', line: 'Props, poses, proof you were here.', zone: 'photos', heat: 1, span: 'lead' },
+  { id: 'booths', name: 'Photo Booths', line: 'Props, poses, proof you were here.', zone: 'photos', heat: 1, photo: 'img/mela-photobooth.jpg', span: 'lead' },
   { id: 'unicycle', name: 'Unicycle Artist', line: 'One wheel. Zero chill.', zone: 'photos', heat: 3 },
   { id: 'stilt', name: 'Stilt Walker', line: 'Look up.', zone: 'photos', heat: 2, photo: 'img/mela-stilts.jpg' },
   { id: 'gorilla', name: 'Gorilla', line: 'Loose on campus. Do not feed.', zone: 'photos', heat: 4 },

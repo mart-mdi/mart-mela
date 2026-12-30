@@ -40,7 +40,7 @@ const CRAWL = [
   'Giant wheel', 'Laser tag', 'Paintball', 'Jungle bouncy', 'Bull ride', 'VR games', 'PS5 arena',
   'Fire juggler', 'Shadow show', 'Retro musician', 'Caricature artists', 'Lakh bangle maker',
   'Air hockey', 'Cricket bowling machine', 'Balloon shooting', 'Sumo fight', 'Candy floss',
-  'Pottery', 'Face paint', 'Food stalls', 'Unicycle', 'Stilt walker', 'A gorilla and a panda on the loose',
+  'Pottery', 'Perfume making', 'Arcade games', 'Face paint', 'Food stalls', 'Unicycle', 'Stilt walker', 'A gorilla and a panda on the loose',
 ].map((x) => `${x}  ◆  `).join('')
 
 // the opening plays once per visit; coming back to Home from another tab skips it

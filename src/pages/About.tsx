@@ -17,9 +17,11 @@ const WORK: [string, string][] = [
 
 const LAST_YEAR: [string, string][] = [
   ['mela-stalls', 'The stalls, outside the library'],
+  ['mela-squad', 'Laser tag, armed and ready'],
+  ['mela-stilts', 'He walked around like this'],
+  ['mela-jenga', 'Giant Jenga, seconds before'],
+  ['mela-photobooth', 'The photo booth crowd'],
   ['mela-arena', 'The neon laser tag arena'],
-  ['mela-stilts', 'Yes, he walked around like this all day'],
-  ['mela-lawns', 'Food and friends on the lawns'],
 ]
 
 const FAQ: [string, string][] = [
@@ -51,6 +53,7 @@ export function About() {
       <section className="rest">
         <h2>What we do the rest of the year</h2>
         <p className="big">MART is MDI's Merchandising and Retailing Team: 41 students who run a real business between classes.</p>
+        <img className="crew" src={`${base}img/mela-team.jpg`} alt="The MART team at last year's Mela" loading="lazy" />
         {/* each poster sticks, and the next one lands on top of it */}
         <ul className="pile">{WORK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
       </section>
