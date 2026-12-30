@@ -17,14 +17,11 @@ export interface Row {
 export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; slots: { id: number; label: string; capacity: number }[] }
 export interface DeskState { open_to_all: boolean; testers: string[]; events: DeskEvent[]; bookings: Row[] }
 
-const env = import.meta.env
-const LOCAL = env.VITE_LOCAL_DB as string | undefined // npm run demo
-const URL_ = env.VITE_SUPABASE_URL as string | undefined
-const KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined // public by design: tables are closed, only functions are callable
-
+const LOCAL = import.meta.env.VITE_LOCAL_DB as string | undefined // npm run demo
 export const isLocal = !!LOCAL
-export const connected = !!(LOCAL || (URL_ && KEY))
-const sb = !LOCAL && URL_ && KEY ? createClient(URL_, KEY, { auth: { storageKey: 'mart-mela-auth' } }) : null
+// Both public by design: every table is closed, and the few callable functions check who is asking.
+// NEVER put an sb_secret_ key in this repo.
+const sb = LOCAL ? null : createClient('https://osdbjtoohhimimisaryk.supabase.co', 'sb_publishable_XNnJSwuFXNLczWNvu4CiuA_uaPqKwRx', { auth: { storageKey: 'mart-mela-auth' } })
 
 const SAY: Record<string, string> = {
   not_allowed: 'This account cannot book yet.',

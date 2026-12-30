@@ -1,7 +1,7 @@
 // Google's own sign-in button (Google Identity Services). With it, Google's account chooser says
 // "continue to mart-mdi.github.io" instead of the Supabase address the redirect sign-in shows.
 // The ID token it returns goes to Supabase (signInWithIdToken), so the session is the same as before.
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+const CLIENT_ID = '307664476514-aqa92gji9gvj73r1m4p009nmosi7b2e2.apps.googleusercontent.com' // public; shared with the order form
 
 interface Gis {
   accounts: { id: { initialize(c: object): void; renderButton(el: HTMLElement, o: object): void } }
@@ -9,8 +9,6 @@ interface Gis {
 declare global {
   interface Window { google?: Gis }
 }
-
-export const googleButtonConfigured = !!CLIENT_ID
 
 let loading: Promise<Gis> | null = null
 function load(): Promise<Gis> {

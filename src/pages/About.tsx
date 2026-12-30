@@ -48,7 +48,7 @@ export function About() {
       <section className="faq">
         <h2>Questions</h2>
         {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
-        <p className="faq__shop">Looking for the shop itself? It is at <a href="https://www.martmdi.com/">martmdi.com</a>.</p>
+        <p className="faq__shop">Looking for the shop itself? It is at <a href="https://www.martmdi.com/">martmdi.com</a>, and MART posts at <a href="https://www.instagram.com/m.a.r.t_mdi/">@m.a.r.t_mdi</a>.</p>
       </section>
     </main>
   )

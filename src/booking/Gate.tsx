@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { connected, isLocal, rpc, signInGoogle, signInLocal, signOut, whoAmI, type State } from './api'
+import { isLocal, rpc, signInGoogle, signInLocal, signOut, whoAmI, type State } from './api'
 import { renderGoogleButton } from './google'
 
 type Seen = { step: 'loading' } | { step: 'out' } | { step: 'error'; text: string } | { step: 'refused'; email: string } | { step: 'in'; email: string; state: State }
@@ -18,12 +18,11 @@ export function Gate({ title, children }: { title: string; children: (s: State, 
       setSeen((s) => (s.step === 'in' ? s : { step: 'error', text: (e as Error).message }))
     }
   }, [])
-  useEffect(() => { if (connected) void reload() }, [reload])
+  useEffect(() => { void reload() }, [reload])
 
   const leave = async () => { await signOut(); await reload() }
   const wall = (h: string, body: ReactNode) => <main id="main" tabIndex={-1} className="page desk"><section className="wall"><h1>{h}</h1>{body}</section></main>
 
-  if (!connected) return wall('Not connected yet', <p>The booking demo has no database behind it yet.</p>)
   if (seen.step === 'loading') return wall(title, <p role="status">Loading…</p>)
   if (seen.step === 'error') return wall(title, <><p role="alert">{seen.text}</p><p><button className="btn" onClick={() => void reload()}>Try again</button></p></>)
   if (seen.step === 'out') return wall(title, <><p>Use your MDI Google account. You only do this once on this phone.</p><SignIn done={reload} /></>)
