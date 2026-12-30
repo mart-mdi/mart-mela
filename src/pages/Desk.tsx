@@ -14,15 +14,14 @@ function Inside() {
   const [d, setD] = useState<DeskState>(), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   const [view, setView] = useState<View>('Check in')
   const load = useCallback(async () => { try { setD(await rpc<DeskState>('admin_state', {}, 3)) } catch (e) { setErr((e as Error).message) } }, [])
-  useEffect(() => { void load() }, [load])
+  // a scanned pass opens straight to check-in, which needs none of this: load it when another view is opened
+  useEffect(() => { if (!d && (view !== 'Check in' || !location.hash.includes('?c='))) void load() }, [d, view, load])
   const run = async (fn: string, args: Record<string, unknown>) => {
     setBusy(true); setErr('')
     try { await rpc(fn, args); await load(); return true } catch (e) { setErr((e as Error).message); return false } finally { setBusy(false) }
   }
-  if (!d) return <section><p role={err ? 'alert' : 'status'}>{err || 'Loading…'}</p></section>
-  const due = d.bookings.filter((b) => b.status === 'review')
-  const where = (b: Row) => { const e = d.events.find((x) => x.id === b.event_id); return `${e?.name}, ${e?.slots.find((t) => t.id === b.slot_id)?.label}` }
-  const p = { d, run, busy, where }
+  const due = d?.bookings.filter((b) => b.status === 'review') ?? []
+  const where = (b: Row) => { const e = d?.events.find((x) => x.id === b.event_id); return `${e?.name}, ${e?.slots.find((t) => t.id === b.slot_id)?.label}` }
   return (
     <section>
       <nav className="views" aria-label="Desk">
@@ -30,25 +29,31 @@ function Inside() {
         <button onClick={() => void load()}>Refresh</button>
       </nav>
       {err && <p role="alert">{err}</p>}
-      {view === 'Check in' && <CheckIn done={load} />}
+      {view === 'Check in' ? <CheckIn /> : !d ? !err && <p role="status">Loading…</p> : <Views view={view} d={d} run={run} busy={busy} where={where} due={due} />}
+    </section>
+  )
+}
+function Views({ view, due, ...p }: P & { view: View; due: Row[] }) {
+  return (
+    <>
       {view === 'Payments' && <Payments {...p} due={due} />}
       {view === 'Bookings' && <Bookings {...p} />}
       {view === 'Events' && <Events {...p} />}
-      {view === 'UPI' && <Upi run={run} busy={busy} />}
+      {view === 'UPI' && <Upi run={p.run} busy={p.busy} />}
       {view === 'Testers' && <Testers {...p} />}
-    </section>
+    </>
   )
 }
 interface P { d: DeskState; run: (fn: string, args: Record<string, unknown>) => Promise<boolean>; busy: boolean; where: (b: Row) => string }
 
 interface Checked { ok: boolean; status: Row['status']; name: string; roll: string; event: string; slot: string; checked_in_at: string | null }
-function CheckIn({ done }: { done: () => Promise<void> }) {
+function CheckIn() {
   // a scanned pass opens #/desk?c=CODE; the volunteer still taps, so opening the link alone uses nothing up
   const [code, setCode] = useState(() => new URLSearchParams(location.hash.split('?')[1]).get('c') ?? '')
   const [r, setR] = useState<Checked>(), [err, setErr] = useState('')
   async function go(ev: FormEvent) {
     ev.preventDefault(); setErr(''); setR(undefined)
-    try { setR(await rpc<Checked>('admin_check_in', { p_code: code })); setCode(''); await done() } catch (e) { setErr((e as Error).message) }
+    try { setR(await rpc<Checked>('admin_check_in', { p_code: code })); setCode('') } catch (e) { setErr((e as Error).message) }
   }
   return (
     <>
@@ -123,6 +128,7 @@ function Bookings({ d, run, busy, where }: P) {
       </ul>
       {rows.length > 200 && <p>Showing the first 200. Search, or download the sheet for all of them.</p>}
       <AddByHand d={d} run={run} busy={busy} where={where} />
+      <FixRoll run={run} busy={busy} />
     </>
   )
 }
@@ -142,6 +148,27 @@ function AddByHand({ d, run, busy }: P) {
         <label>Roll number<input name="roll" required maxLength={20} /></label>
         <label>Mobile number<input name="phone" type="tel" /></label>
         <button className="btn" disabled={busy}>Add to slot</button>
+      </form>
+    </>
+  )
+}
+
+function FixRoll({ run, busy }: Pick<P, 'run' | 'busy'>) {
+  const [msg, setMsg] = useState('')
+  return (
+    <>
+      <h2>Correct a roll number</h2>
+      <p>When someone typed theirs wrong, or used another student's. Their bookings move with them.</p>
+      <form className="form" onSubmit={(ev) => {
+        ev.preventDefault()
+        const form = ev.currentTarget, f = new FormData(form)
+        setMsg('')
+        void run('admin_fix_roll', { p_old: f.get('old'), p_new: f.get('new') }).then((ok) => { if (ok) { form.reset(); setMsg('Corrected.') } })
+      }}>
+        <label>Roll number they entered<input name="old" required maxLength={20} /></label>
+        <label>Correct roll number<input name="new" required minLength={2} maxLength={20} /></label>
+        <button className="btn" disabled={busy}>Correct it</button>
+        {msg && <p role="status">{msg}</p>}
       </form>
     </>
   )
@@ -189,7 +216,7 @@ function EventForm({ e, run, busy }: { e?: DeskEvent; run: P['run']; busy: boole
     <form className="form form--row" onSubmit={(ev) => {
       ev.preventDefault()
       const form = ev.currentTarget, f = new FormData(form), name = String(f.get('name')).trim()
-      void run('admin_save_event', { p: { id: e?.id ?? name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, price: Number(f.get('price')), opens_at: fromIst(f.get('opens')), closes_at: fromIst(f.get('closes')), hold_minutes: Number(f.get('hold')) } })
+      void run('admin_save_event', { p: { is_new: !e, promote_minutes: Number(f.get('promote')), id: e?.id ?? name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, price: Number(f.get('price')), opens_at: fromIst(f.get('opens')), closes_at: fromIst(f.get('closes')), hold_minutes: Number(f.get('hold')) } })
         .then((ok) => { if (ok && !e) form.reset() })
     }}>
       <label>Name<input name="name" required defaultValue={e?.name} /></label>
@@ -197,6 +224,7 @@ function EventForm({ e, run, busy }: { e?: DeskEvent; run: P['run']; busy: boole
       <label>Opens<input name="opens" type="datetime-local" defaultValue={toIst(e?.opens_at ?? null)} /></label>
       <label>Closes<input name="closes" type="datetime-local" defaultValue={toIst(e?.closes_at ?? null)} /></label>
       <label>Minutes to pay<input name="hold" type="number" min={1} max={1440} required defaultValue={e?.hold_minutes ?? 15} /></label>
+      <label>Minutes to pay after the waitlist<input name="promote" type="number" min={1} max={10080} required defaultValue={e?.promote_minutes ?? 720} /></label>
       <button className="btn" disabled={busy}>{e ? 'Save event' : 'Add event'}</button>
     </form>
   )

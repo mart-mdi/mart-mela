@@ -14,7 +14,7 @@ export interface Row {
   id: string; event_id: string; slot_id: number; name: string; roll_no: string; phone: string | null; email: string | null; status: Status
   amount: number; utr: string | null; screenshot: string | null; code: string; added_by: string | null; checked_in_at: string | null; created_at: string
 }
-export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; slots: { id: number; label: string; capacity: number }[] }
+export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; promote_minutes: number; slots: { id: number; label: string; capacity: number }[] }
 export interface DeskState { open_to_all: boolean; testers: string[]; events: DeskEvent[]; bookings: Row[] }
 
 const LOCAL = import.meta.env.VITE_LOCAL_DB as string | undefined // npm run demo
@@ -37,7 +37,11 @@ const SAY: Record<string, string> = {
   hold_over: 'Your time to pay ran out, so the seat was released. If you have paid, show MART.',
   ask_mart: 'This one is paid for. Ask MART to cancel it.',
   full: 'That slot is full.',
-  already_booked: 'That roll number already has a booking for this event.',
+  already_booked: 'That roll number already has a booking for this event. Check with the MART desk.',
+  bookings_one_per_event: 'That roll number already has a booking for the same event.',
+  bookings_utr: 'That UPI reference is already used on another booking.',
+  event_exists: 'There is already an event with that name. Edit that one, or pick another name.',
+  no_roll: 'Nobody has signed up with that roll number.',
   no_booking: 'No booking matches that code.',
   has_bookings: 'People have booked this, so it cannot be removed. Set its seats to 0 to stop new bookings.',
   bad_upi: 'Check the UPI ID. It looks like name@bank.',

@@ -4,6 +4,7 @@
 import pg from 'pg'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { spawn } from 'node:child_process'
 import { as as call, startPg } from './pg.mjs'
 
 let pool, db
@@ -98,6 +99,30 @@ async function rules() {
   await refuse(as(admin, 'select admin_remove_event($1)', ['paid']), /has_bookings/)
   await as(admin, 'select admin_remove_event($1)', ['locked'])
   await refuse(claim(a, locked), /no_slot/)
+
+  // review fixes
+  const [r1, r2] = [person('Z1'), person('Z2')]; await enrol([r1, r2])
+  const [hand] = await event('hand', 0, [5]), [fee] = await event('fee', 100, [5])
+  await as(admin, 'select admin_add($1, $2, $3, $4)', [hand, 'By Hand', 'rz1', ''])
+  await refuse(claim(r1, hand), /already_booked/) // never someone else's pass
+  const f = await claim(r2, fee)
+  await db.query(`insert into storage.objects (bucket_id, name) values ('payments', $1)`, [`${r2.sub}/p.jpg`])
+  await refuse(as(r2, 'select submit_payment($1, null, $2)', [f.id, `${r2.sub}/p.jpg`]), /bad_utr/)
+  await refuse(as(admin, 'select admin_save_event($1)', [{ id: 'fee', name: 'Fee', price: 0, is_new: true }]), /event_exists/)
+  await as(admin, 'select admin_save_event($1)', [{ id: 'fee', name: 'Fee', price: 100, opens_at: '2026-01-01', promote_minutes: 30 }])
+  await as(admin, 'select admin_save_event($1)', [{ id: 'fee', name: 'Fee', price: 100, opens_at: '2026-01-01' }])
+  assert.equal((await db.query(`select promote_minutes n from events where id = 'fee'`)).rows[0].n, 30)
+  await refuse(as(r1, 'select admin_fix_roll($1, $2)', ['RZ2', 'RZ9']), /not_admin/)
+  await refuse(as(admin, 'select admin_fix_roll($1, $2)', ['nobody', 'RZ9']), /no_roll/)
+  await refuse(as(admin, 'select admin_fix_roll($1, $2)', ['RZ2', 'rz1']), /roll_taken/)
+  await as(admin, 'select admin_fix_roll($1, $2)', ['rz2', 'rz 9'])
+  const moved = await as(r2, 'select my_state()'); assert.equal(moved.profile.roll, 'RZ9')
+  assert.equal((await claim(r2, fee)).id, f.id, 'a corrected roll number keeps the booking')
+  // the sweep skips a busy slot instead of freezing the rest behind it
+  const [q1, q2] = await event('sweep', 0, [0, 0]); await claim(r1, q1); await claim(r2, q2)
+  const busy = await pool.connect(); await busy.query('begin'); await busy.query('select 1 from slots where id = $1 for update', [q2])
+  await db.query(`set lock_timeout = '500ms'`); await db.query('select sweep()'); await db.query('reset lock_timeout')
+  await busy.query('commit'); busy.release()
   console.log('rules: all checks passed')
 }
 
@@ -132,14 +157,24 @@ async function rush(name, { students, connections, caps, price, cancels }) {
   console.log(`${name}: ${students} students, ${ms.length} taps, ${connections} connections, ${caps.join('+')} seats -> ${(total / 1000).toFixed(1)}s total, typical ${pct(ms, 0.5)}ms, slowest ${pct(ms, 1)}ms, 0 overbooked, 0 double, 0 errors`)
 }
 
+// Each part gets its own Postgres, so they run side by side: `run.mjs` starts them all, `run.mjs <part>` runs one.
+const PARTS = {
+  rules,
+  free: () => rush('laser-free', { students: 1000, connections: 10, caps: [40, 40, 40], price: 0, cancels: 1 }),
+  paid: () => rush('laser-paid', { students: 1000, connections: 10, caps: [40, 40, 40], price: 200, cancels: 2 }),
+  single: () => rush('one-slot', { students: 1000, connections: 60, caps: [50], price: 0, cancels: 3 }),
+}
+const part = process.argv[2]
+if (!part) {
+  const codes = await Promise.all(Object.keys(PARTS).map((k) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, k], { stdio: 'inherit' }).on('exit', (c) => ok(c ?? 1)))))
+  process.exit(codes.some(Boolean) ? 1 : 0)
+}
 let failed = false, conn, stop
 try {
-  ({ db, conn, stop } = await startPg(54391))
+  ({ db, conn, stop } = await startPg(54393 + Object.keys(PARTS).indexOf(part)))
   pool = new pg.Pool({ ...conn, max: 5 })
-  await rules()
-  await rush('laser-free', { students: 1000, connections: 10, caps: [40, 40, 40], price: 0, cancels: 1 })
-  await rush('laser-paid', { students: 1000, connections: 10, caps: [40, 40, 40], price: 200, cancels: 2 })
-  await rush('one-slot', { students: 1000, connections: 60, caps: [50], price: 0, cancels: 3 })
+  if (part !== 'rules') await db.query('update settings set open_to_all = true')
+  await PARTS[part]()
 } catch (e) { failed = true; console.error(e) } finally {
   await pool?.end().catch(() => {}); await stop?.()
 }

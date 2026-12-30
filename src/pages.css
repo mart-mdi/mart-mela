@@ -428,3 +428,5 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .page .card--full h3 { font-size: clamp(3.2rem, 9vw, 6.5rem); }
 
 @media (prefers-reduced-motion: reduce) { .mascot * { animation: none !important; } }
+
+.desk .form + h2 { margin-top: 2.6rem; }
