@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { Board, Wheel } from './components/Marquee'
 import { About } from './pages/About'
 import { Events } from './pages/Events'
 import { Register } from './pages/Register'
@@ -14,21 +15,12 @@ const Home = lazy(() => import('./App'))
 const Book = lazy(() => import('./pages/Book'))
 const Desk = lazy(() => import('./pages/Desk'))
 
-const icon = (d: ReactNode) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
-)
-
 const TABS = [
-  { to: '#/about', name: 'About', title: 'About us · MART Mela', page: <About />,
-    icon: icon(<><circle cx="9" cy="8" r="3.3" /><path d="M2.8 20c.4-4 2.8-6 6.2-6s5.8 2 6.2 6" /><path d="M15.5 5.2a3.3 3.3 0 0 1 0 5.8M18 14.5c1.9.9 3 2.7 3.2 5.5" /></>) },
-  { to: '#/events', name: 'Events', title: 'Events · MART Mela', page: <Events />,
-    icon: icon(<><circle cx="12" cy="10.5" r="7" /><circle cx="12" cy="10.5" r="1.5" /><path d="M12 3.5v5.5M12 12v5.5M5 10.5h5.5M13.5 10.5H19M9.5 17 7 21.5h10L14.5 17" /></>) },
-  { to: '#/', name: 'Home', title: 'MART Mela · 16 Jan 2027 · MDI Gurgaon', page: <Home />,
-    icon: icon(<><path d="M12 3v3M3.5 11 12 6l8.5 5" /><path d="M5 11v9h14v-9" /><path d="M9.5 20c0-4 1-6.5 2.5-9 1.5 2.5 2.5 5 2.5 9" /></>) },
-  { to: '#/sponsors', name: 'Sponsors', title: 'Sponsor the Mela · MART Mela', page: <Sponsors />,
-    icon: icon(<><path d="M4 10v4h3.5L16 18.5v-13L7.5 10z" /><path d="M19 9.5a4 4 0 0 1 0 5M8 14.5 9.5 20h2.5l-1.2-4" /></>) },
-  { to: '#/register', name: 'Register', title: 'Registration · MART Mela', page: <Register />,
-    icon: icon(<><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M12 14.5v2.5" /></>) },
+  { to: '#/about', name: 'About', title: 'About us · MART Mela', page: <About /> },
+  { to: '#/events', name: 'Events', title: 'Events · MART Mela', page: <Events /> },
+  { to: '#/', name: 'Home', title: 'MART Mela · 16 Jan 2027 · MDI Gurgaon', page: <Home /> },
+  { to: '#/sponsors', name: 'Sponsors', title: 'Sponsor the Mela · MART Mela', page: <Sponsors /> },
+  { to: '#/register', name: 'Register', title: 'Registration · MART Mela', page: <Register /> },
 ]
 
 const HOME = TABS[2]
@@ -43,15 +35,6 @@ const find = () => {
   const at = location.hash.split('?')[0]
   return [...TABS, ...BEHIND].find((t) => t.to === at) ?? HOME
 }
-
-// the fire under the Home button: three tongues that lick out of step
-const Flames = () => (
-  <svg className="flames" viewBox="0 0 100 100" aria-hidden="true">
-    <path className="flames__a" fill="#ff3b1f" d="M50 100C18 100 6 78 12 56c3-11 10-14 10-28 9 5 12 12 13 19C39 34 42 18 54 4c0 16 5 22 11 31 3-4 4-9 3-15 13 12 22 27 21 45-1 22-15 35-39 35z" />
-    <path className="flames__b" fill="#ff8a1f" d="M50 100c-24 0-33-16-29-33 2-9 9-13 10-24 8 5 10 11 11 17 3-12 5-20 13-31 1 13 6 18 11 26 3-3 4-6 4-11 8 9 12 19 11 29-2 17-12 27-31 27z" />
-    <path className="flames__c" fill="#ffd52e" d="M50 100c-17 0-23-11-20-23 2-7 7-10 8-18 6 4 8 8 8 13 3-8 5-14 9-20 2 10 5 13 9 19 2-2 3-4 3-7 5 6 7 12 6 18-2 11-9 18-23 18z" />
-  </svg>
-)
 
 export default function Site() {
   const [tab, setTab] = useState(find)
@@ -87,9 +70,10 @@ export default function Site() {
   return (
     <>
       <nav className="tabs" aria-label="Main">
+        <Board />
         <a className="tabs__logo" href="#/" tabIndex={-1} aria-hidden="true">MART Mela</a>
         {TABS.map((t) => (
-          <a key={t.to} className={`tabs__tab${t === HOME ? ' tabs__tab--home' : ''}`} href={t.to} aria-current={t === tab || (t.to === '#/register' && BEHIND.some((b) => b === tab)) ? 'page' : undefined}>{t === HOME ? <i className="torch"><Flames /><b>{t.icon}</b></i> : t.icon}<span>{t.name}</span></a>
+          <a key={t.to} className={`tabs__tab${t === HOME ? ' tabs__tab--home' : ''}`} href={t.to} aria-current={t === tab || (t.to === '#/register' && BEHIND.some((b) => b === tab)) ? 'page' : undefined}>{t === HOME && <Wheel big={t === tab} />}<span>{t.name}</span></a>
         ))}
         <p className="tabs__date" aria-hidden="true">Sat 16 Jan 2027</p>
       </nav>
