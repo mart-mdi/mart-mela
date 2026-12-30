@@ -10,6 +10,8 @@ import { Sponsors } from './pages/Sponsors'
  * Phones get a tab bar at the thumb, desktops a bar across the top.
  */
 const Home = lazy(() => import('./App'))
+const Book = lazy(() => import('./pages/Book'))
+const Desk = lazy(() => import('./pages/Desk'))
 
 const icon = (d: ReactNode) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
@@ -28,7 +30,16 @@ const TABS = [
     icon: icon(<><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M12 14.5v2.5" /></>) },
 ]
 
-const find = () => TABS.find((t) => t.to === location.hash) ?? TABS[0]
+// Behind Register, not in the tab bar. While registration is locked these are the MART team's demo.
+const BEHIND = [
+  { to: '#/book', title: 'Book your slots · MART Mela', page: <Book /> },
+  { to: '#/desk', title: 'MART desk · MART Mela', page: <Desk /> },
+]
+
+const find = () => {
+  const at = location.hash.split('?')[0]
+  return [...TABS, ...BEHIND].find((t) => t.to === at) ?? TABS[0]
+}
 
 export default function Site() {
   const [tab, setTab] = useState(find)
@@ -52,7 +63,7 @@ export default function Site() {
       <nav className="tabs" aria-label="Main">
         <a className="tabs__logo" href="#/" tabIndex={-1} aria-hidden="true">MART Mela</a>
         {TABS.map((t) => (
-          <a key={t.to} className="tabs__tab" href={t.to} aria-current={t === tab ? 'page' : undefined}>{t.icon}<span>{t.name}</span></a>
+          <a key={t.to} className="tabs__tab" href={t.to} aria-current={t === tab || (t.to === '#/register' && BEHIND.some((b) => b === tab)) ? 'page' : undefined}>{t.icon}<span>{t.name}</span></a>
         ))}
       </nav>
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>

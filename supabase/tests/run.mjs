@@ -1,48 +1,15 @@
 // Runs the real migration on a real Postgres (many connections, real locks) and checks two things:
 // the rules, and that 1,000 students tapping at once can never overbook a slot.
 //   npm run test:db
-import EmbeddedPostgres from 'embedded-postgres'
 import pg from 'pg'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-
-const PORT = 54391
-const dir = mkdtempSync(join(tmpdir(), 'mela-pg-'))
-const server = new EmbeddedPostgres({ databaseDir: join(dir, 'db'), user: 'postgres', password: 'local-test-only', port: PORT, persistent: false,
-  initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog() {}, onError() {} })
-const conn = { host: 'localhost', port: PORT, user: 'postgres', password: 'local-test-only', database: 'postgres' }
-
-const STUB = `
-  create role anon nologin; create role authenticated nologin;
-  grant usage on schema public to anon, authenticated;
-  create schema auth; grant usage on schema auth to anon, authenticated;
-  create table auth.users (id uuid primary key);
-  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
-  create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
-  create schema storage; grant usage on schema storage to authenticated;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
-  grant select, insert on storage.objects to authenticated; alter table storage.objects enable row level security;
-  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;`
+import { as as call, startPg } from './pg.mjs'
 
 let pool, db
 const person = (n, email = `s${n}@mdi.ac.in`, provider = 'google') => ({ sub: randomUUID(), email, roll: `R${n}`, app_metadata: { provider } })
 
-/** One API call, the way Supabase makes it: its own transaction, as the signed-in user. */
-async function as(who, sql, args = []) {
-  const c = await pool.connect()
-  try {
-    await c.query('begin')
-    await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(who ?? {})])
-    await c.query(`set local role ${who ? 'authenticated' : 'anon'}`)
-    const r = await c.query(sql, args)
-    await c.query('commit')
-    return r.rows[0] ? Object.values(r.rows[0])[0] : undefined
-  } catch (e) { await c.query('rollback'); throw e } finally { c.release() }
-}
+const as = (who, sql, args) => call(pool, who, sql, args)
 const claim = (w, slot) => as(w, 'select claim($1)', [slot])
 const refuse = (p, msg) => assert.rejects(p, (e) => { assert.match(e.message, msg); return true })
 async function enrol(list) {
@@ -155,19 +122,15 @@ async function rush(name, { students, connections, caps, price, cancels }) {
   console.log(`${name}: ${students} students, ${ms.length} taps, ${connections} connections, ${caps.join('+')} seats -> ${(total / 1000).toFixed(1)}s total, typical ${pct(ms, 0.5)}ms, slowest ${pct(ms, 1)}ms, 0 overbooked, 0 double, 0 errors`)
 }
 
-let failed = false
+let failed = false, conn, stop
 try {
-  await server.initialise(); await server.start()
-  db = new pg.Client(conn); await db.connect(); pool = new pg.Pool({ ...conn, max: 5 })
-  await db.query(STUB)
-  const mig = join(import.meta.dirname, '..', 'migrations')
-  for (const f of readdirSync(mig).filter((x) => !x.includes('cloud')).sort()) await db.query(readFileSync(join(mig, f), 'utf8'))
+  ({ db, conn, stop } = await startPg(54391))
+  pool = new pg.Pool({ ...conn, max: 5 })
   await rules()
   await rush('laser-free', { students: 1000, connections: 10, caps: [40, 40, 40], price: 0, cancels: 1 })
   await rush('laser-paid', { students: 1000, connections: 10, caps: [40, 40, 40], price: 200, cancels: 2 })
   await rush('one-slot', { students: 1000, connections: 60, caps: [50], price: 0, cancels: 3 })
 } catch (e) { failed = true; console.error(e) } finally {
-  await pool?.end().catch(() => {}); await db?.end().catch(() => {}); await server.stop().catch(() => {})
-  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  await pool?.end().catch(() => {}); await stop?.()
 }
 process.exit(failed ? 1 : 0)

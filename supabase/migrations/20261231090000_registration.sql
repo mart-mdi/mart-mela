@@ -200,7 +200,7 @@ language plpgsql stable security definer set search_path = '' as $$
 begin
   if not public._allowed() then return jsonb_build_object('allowed', false); end if;
   return jsonb_build_object(
-    'allowed', true, 'admin', public._is_admin(), 'now', now(),
+    'allowed', true, 'admin', public._is_admin(), 'now', now(), 'demo', (select not open_to_all from public.settings),
     'upi', (select jsonb_build_object('id', upi_id, 'name', upi_name) from public.settings),
     'profile', (select jsonb_build_object('name', name, 'roll', roll_no, 'phone', phone) from public.profiles where user_id = auth.uid()),
     'events', (select coalesce(jsonb_agg(jsonb_build_object('id', e.id, 'name', e.name, 'price', e.price, 'opens_at', e.opens_at, 'closes_at', e.closes_at,

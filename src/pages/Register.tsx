@@ -19,6 +19,7 @@ export function Register() {
           <li><strong>Pick your event.</strong> If it is full, you join the waiting list.</li>
           <li><strong>Show your pass.</strong> It lives on your phone. Bring it to the event.</li>
         </ol>
+        <p className="team">On the MART team? <a href="#/book">Test the booking demo</a></p>
       </section>
     </main>
   )
