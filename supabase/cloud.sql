@@ -2,7 +2,7 @@
 create extension if not exists pg_cron;
 select cron.schedule('mela-sweep', '* * * * *', 'select public.sweep()');
 
--- Notifications: run after deploying supabase/functions/push (with "Verify JWT" off; it checks its own secret).
+-- Notifications: run after deploying supabase/functions/push (its default settings are fine; it also checks its own secret).
 -- Calls the sender only when something is waiting, and once at the start so it can make its signing key.
 create extension if not exists pg_net;
 create or replace function public.push_kick() returns void
