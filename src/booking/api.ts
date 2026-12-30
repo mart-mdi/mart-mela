@@ -5,17 +5,17 @@ export interface Booking { id: string; event: string; slot: number; status: Stat
 export interface Slot { id: number; label: string; left: number }
 export interface MelaEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: Slot[] }
 export interface State {
-  allowed: true; admin: boolean; demo: boolean; now: string
+  allowed: true; admin: boolean; lead: boolean; demo: boolean; now: string
   upi: { id: string | null; name: string | null }
   profile: { name: string; roll: string; phone: string } | null
   events: MelaEvent[]; bookings: Booking[]
 }
 export interface Row {
   id: string; event_id: string; slot_id: number; name: string; roll_no: string; phone: string | null; email: string | null; status: Status
-  amount: number; utr: string | null; screenshot: string | null; code: string; added_by: string | null; checked_in_at: string | null; created_at: string
+  amount: number; utr: string | null; screenshot: string | null; code: string; added_by: string | null; checked_in_at: string | null; checked_in_by: string | null; decided_by: string | null; created_at: string
 }
 export interface DeskEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; hold_minutes: number; promote_minutes: number; slots: { id: number; label: string; capacity: number }[] }
-export interface DeskState { open_to_all: boolean; testers: string[]; events: DeskEvent[]; bookings: Row[] }
+export interface DeskState { open_to_all: boolean; team: { email: string; lead: boolean }[]; testers: string[]; events: DeskEvent[]; bookings: Row[] }
 
 const LOCAL = import.meta.env.VITE_LOCAL_DB as string | undefined // npm run demo
 export const isLocal = !!LOCAL
@@ -26,6 +26,9 @@ const sb = LOCAL ? null : createClient('https://osdbjtoohhimimisaryk.supabase.co
 const SAY: Record<string, string> = {
   not_allowed: 'This account cannot book yet.',
   not_admin: 'This account is not on the MART desk list.',
+  not_lead: 'Only a MART lead can change that.',
+  not_yourself: 'You cannot change your own access. Ask another lead.',
+  bad_email: 'Check that email address.',
   not_open: 'Booking for this event has not opened yet.',
   closed: 'Booking for this event has closed.',
   no_profile: 'Fill in your details first.',

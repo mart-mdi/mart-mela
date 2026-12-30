@@ -11,7 +11,7 @@ import { as, startPg } from './pg.mjs'
 const { db, conn, stop } = await startPg(54392)
 const pool = new pg.Pool({ ...conn, max: 10 })
 await db.query(readFileSync(join(import.meta.dirname, '..', 'demo-seed.sql'), 'utf8'))
-await db.query(`insert into admins values ('desk@mdi.ac.in'); insert into testers values ('asha@mdi.ac.in'), ('ravi@mdi.ac.in'), ('meera@mdi.ac.in');
+await db.query(`insert into admins values ('desk@mdi.ac.in', true), ('meera@mdi.ac.in', false); insert into testers values ('asha@mdi.ac.in'), ('ravi@mdi.ac.in'), ('meera@mdi.ac.in');
   update settings set upi_id = 'demo@upi', upi_name = 'MART demo'`)
 setInterval(() => db.query('select sweep()').catch(() => {}), 10_000)
 

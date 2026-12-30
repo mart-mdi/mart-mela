@@ -5,6 +5,7 @@ import pg from 'pg'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { spawn } from 'node:child_process'
+import { createServer } from 'node:net'
 import { as as call, startPg } from './pg.mjs'
 
 let pool, db
@@ -31,7 +32,7 @@ async function rules() {
   const [a, b, c] = [person('a1'), person('a2'), person('a3')]
   const admin = person('adm', 'mart@mdi.ac.in'), gmail = person('g', 'x@gmail.com'), fake = person('f', 's9@mdi.ac.in', 'email')
   await enrol([a, b, c, gmail, fake])
-  await db.query(`insert into admins values ('mart@mdi.ac.in')`)
+  await db.query(`insert into admins values ('mart@mdi.ac.in', true)`)
   const [free] = await event('free', 0, [1]), [paid] = await event('paid', 150, [1]), [later] = await event('later', 0, [5], "now() + interval '1 hour'")
   const [locked] = await event('locked', 0, [5], 'null')
 
@@ -90,8 +91,8 @@ async function rules() {
   assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, true)
   assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, false, 'a pass works once')
   // desk edits
-  await refuse(as(a, 'select admin_save_payment($1, $2)', ['me@upi', 'Me']), /not_admin/)
-  await refuse(as(a, 'select admin_remove_event($1)', ['locked']), /not_admin/)
+  await refuse(as(a, 'select admin_save_payment($1, $2)', ['me@upi', 'Me']), /not_lead/)
+  await refuse(as(a, 'select admin_remove_event($1)', ['locked']), /not_lead/)
   await refuse(as(admin, 'select admin_save_payment($1, $2)', ['not a upi', 'MART']), /bad_upi/)
   await as(admin, 'select admin_save_payment($1, $2)', ['mart@upi', 'MART'])
   assert.deepEqual((await as(a, 'select my_state()')).upi, { id: 'mart@upi', name: 'MART' })
@@ -123,6 +124,27 @@ async function rules() {
   const busy = await pool.connect(); await busy.query('begin'); await busy.query('select 1 from slots where id = $1 for update', [q2])
   await db.query(`set lock_timeout = '500ms'`); await db.query('select sweep()'); await db.query('reset lock_timeout')
   await busy.query('commit'); busy.release()
+  // desk team: crew run the day, leads run the money and the list
+  const crew = person('C1', 'crew@mdi.ac.in'); await enrol([crew])
+  await refuse(as(crew, 'select admin_state()'), /not_admin/)
+  await refuse(as(r1, 'select admin_team($1, $2)', ['s1@mdi.ac.in', 'lead']), /not_lead/)
+  await as(admin, 'select admin_team($1, $2)', [' Crew@mdi.ac.in', 'crew'])
+  const seen = await as(crew, 'select my_state()'); assert.equal(seen.admin, true); assert.equal(seen.lead, false)
+  assert.deepEqual((await as(crew, 'select admin_state()')).team, [])
+  assert.equal((await as(admin, 'select admin_state()')).team.length, 2)
+  for (const [q, a] of [
+    ['admin_team($1, $2)', ['crew@mdi.ac.in', 'lead']], ['admin_save_payment($1, $2)', ['me@upi', 'Me']], ['admin_payment()', []],
+    ['admin_save_event($1)', [{ id: 'fee', name: 'Fee', price: 0 }]], ['admin_save_slot($1, $2, $3, $4)', ['fee', fee, 'S', 900]],
+    ['admin_remove_slot($1)', [fee]], ['admin_remove_event($1)', ['fee']], ['admin_tester($1, $2)', ['x@y.com', true]],
+  ]) await refuse(as(crew, `select ${q}`, a), /not_lead/)
+  await as(r2, 'select submit_payment($1, $2, $3)', [f.id, '999999999999', `${r2.sub}/p.jpg`])
+  await as(crew, 'select admin_decide($1, $2)', [f.id, 'confirmed'])
+  assert.equal((await as(crew, 'select admin_check_in($1)', [f.code])).ok, true)
+  assert.deepEqual((await db.query('select decided_by, checked_in_by from bookings where id = $1', [f.id])).rows[0], { decided_by: 'crew@mdi.ac.in', checked_in_by: 'crew@mdi.ac.in' })
+  await refuse(as(admin, 'select admin_team($1, null)', ['mart@mdi.ac.in']), /not_yourself/)
+  await refuse(as(admin, 'select admin_team($1, $2)', ['nonsense', 'crew']), /bad_email/)
+  await as(admin, 'select admin_team($1, null)', ['crew@mdi.ac.in'])
+  await refuse(as(crew, 'select admin_state()'), /not_admin/)
   console.log('rules: all checks passed')
 }
 
@@ -169,9 +191,11 @@ if (!part) {
   const codes = await Promise.all(Object.keys(PARTS).map((k) => new Promise((ok) => spawn(process.execPath, [import.meta.filename, k], { stdio: 'inherit' }).on('exit', (c) => ok(c ?? 1)))))
   process.exit(codes.some(Boolean) ? 1 : 0)
 }
+// any free port: a Postgres left over from a killed run must not fail the next one
+const freePort = () => new Promise((ok) => { const n = createServer().listen(0, () => { const { port } = n.address(); n.close(() => ok(port)) }) })
 let failed = false, conn, stop
 try {
-  ({ db, conn, stop } = await startPg(54393 + Object.keys(PARTS).indexOf(part)))
+  ({ db, conn, stop } = await startPg(await freePort()))
   pool = new pg.Pool({ ...conn, max: 5 })
   if (part !== 'rules') await db.query('update settings set open_to_all = true')
   await PARTS[part]()

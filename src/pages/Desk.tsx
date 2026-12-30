@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { rpc, shotUrl, when, type DeskEvent, type DeskState, type Row } from '../booking/api'
 import { Gate } from '../booking/Gate'
 
-const VIEWS = ['Check in', 'Payments', 'Bookings', 'Events', 'UPI', 'Testers'] as const
+const VIEWS = ['Check in', 'Payments', 'Bookings', 'Events', 'UPI', 'Testers', 'Team'] as const
+const CREW: readonly string[] = ['Check in', 'Payments', 'Bookings'] // the database refuses crew the rest as well
 type View = (typeof VIEWS)[number]
 const STATUS: Record<Row['status'], string> = { held: 'Paying', review: 'Check payment', confirmed: 'Confirmed', waitlist: 'Waitlist', cancelled: 'Cancelled', expired: 'Ran out of time', rejected: 'Payment refused' }
 
 export default function Desk() {
-  return <Gate title="MART desk">{(s) => (s.admin ? <Inside /> : <section><p>This account is not on the MART desk list. <a className="link" href="#/book">Go to booking</a></p></section>)}</Gate>
+  return <Gate title="MART desk">{(s, email) => (s.admin ? <Inside lead={s.lead} me={email} /> : <section><p>This account is not on the MART desk list. <a className="link" href="#/book">Go to booking</a></p></section>)}</Gate>
 }
 
-function Inside() {
+function Inside({ lead, me }: { lead: boolean; me: string }) {
   const [d, setD] = useState<DeskState>(), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
   const [view, setView] = useState<View>('Check in')
   const load = useCallback(async () => { try { setD(await rpc<DeskState>('admin_state', {}, 3)) } catch (e) { setErr((e as Error).message) } }, [])
@@ -25,15 +26,15 @@ function Inside() {
   return (
     <section>
       <nav className="views" aria-label="Desk">
-        {VIEWS.map((v) => <button key={v} aria-pressed={v === view} onClick={() => { setErr(''); setView(v) }}>{v}{v === 'Payments' && due.length > 0 && ` (${due.length})`}</button>)}
+        {VIEWS.filter((v) => lead || CREW.includes(v)).map((v) => <button key={v} aria-pressed={v === view} onClick={() => { setErr(''); setView(v) }}>{v}{v === 'Payments' && due.length > 0 && ` (${due.length})`}</button>)}
         <button onClick={() => void load()}>Refresh</button>
       </nav>
       {err && <p role="alert">{err}</p>}
-      {view === 'Check in' ? <CheckIn /> : !d ? !err && <p role="status">Loading…</p> : <Views view={view} d={d} run={run} busy={busy} where={where} due={due} />}
+      {view === 'Check in' ? <CheckIn /> : !d ? !err && <p role="status">Loading…</p> : <Views view={view} me={me} d={d} run={run} busy={busy} where={where} due={due} />}
     </section>
   )
 }
-function Views({ view, due, ...p }: P & { view: View; due: Row[] }) {
+function Views({ view, due, me, ...p }: P & { view: View; due: Row[]; me: string }) {
   return (
     <>
       {view === 'Payments' && <Payments {...p} due={due} />}
@@ -41,6 +42,7 @@ function Views({ view, due, ...p }: P & { view: View; due: Row[] }) {
       {view === 'Events' && <Events {...p} />}
       {view === 'UPI' && <Upi run={p.run} busy={p.busy} />}
       {view === 'Testers' && <Testers {...p} />}
+      {view === 'Team' && <Team {...p} me={me} />}
     </>
   )
 }
@@ -105,8 +107,8 @@ function Bookings({ d, run, busy, where }: P) {
   const [ev, setEv] = useState(''), [q, setQ] = useState(''), [all, setAll] = useState(false)
   const rows = d.bookings.filter((b) => (!ev || b.event_id === ev) && (all || ['held', 'review', 'confirmed', 'waitlist'].includes(b.status)) && `${b.name} ${b.roll_no} ${b.code}`.toLowerCase().includes(q.toLowerCase()))
   function csv() {
-    const head = ['Event', 'Slot', 'Status', 'Name', 'Roll no', 'Phone', 'Email', 'Amount', 'UPI reference', 'Pass code', 'Checked in', 'Booked at', 'Added by']
-    const lines = rows.map((b) => { const e = d.events.find((x) => x.id === b.event_id); return [e?.name, e?.slots.find((t) => t.id === b.slot_id)?.label, STATUS[b.status], b.name, b.roll_no, b.phone, b.email, b.amount, b.utr, b.code, b.checked_in_at && when(b.checked_in_at), when(b.created_at), b.added_by].map(cell).join(',') })
+    const head = ['Event', 'Slot', 'Status', 'Name', 'Roll no', 'Phone', 'Email', 'Amount', 'UPI reference', 'Pass code', 'Checked in', 'Checked in by', 'Payment decided by', 'Booked at', 'Added by']
+    const lines = rows.map((b) => { const e = d.events.find((x) => x.id === b.event_id); return [e?.name, e?.slots.find((t) => t.id === b.slot_id)?.label, STATUS[b.status], b.name, b.roll_no, b.phone, b.email, b.amount, b.utr, b.code, b.checked_in_at && when(b.checked_in_at), b.checked_in_by, b.decided_by, when(b.created_at), b.added_by].map(cell).join(',') })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([`\ufeff${[head.map(cell).join(','), ...lines].join('\r\n')}`], { type: 'text/csv' }))
     a.download = `mart-mela-${ev || 'all'}.csv`; a.click(); URL.revokeObjectURL(a.href)
@@ -122,7 +124,7 @@ function Bookings({ d, run, busy, where }: P) {
       <p>{rows.length} {rows.length === 1 ? 'booking' : 'bookings'}</p>
       <ul className="rows">
         {rows.slice(0, 200).map((b) => (
-          <li key={b.id}><p><strong>{b.name}</strong>, {b.roll_no}<br />{where(b)}<br />{STATUS[b.status]}{b.checked_in_at && ', checked in'}{b.added_by && ', added by MART'}. Code {b.code}</p>
+          <li key={b.id}><p><strong>{b.name}</strong>, {b.roll_no}<br />{where(b)}<br />{STATUS[b.status]}{b.checked_in_at && `, checked in by ${b.checked_in_by}`}{b.added_by && ', added by MART'}. Code {b.code}</p>
             {['held', 'confirmed', 'waitlist'].includes(b.status) && <p className="row"><Sure label="Cancel" ask="Cancel this booking" disabled={busy} go={() => run('admin_decide', { p_booking: b.id, p_status: 'cancelled' })} /></p>}</li>
         ))}
       </ul>
@@ -265,6 +267,32 @@ function Testers({ d, run, busy }: P) {
         <button className="btn" disabled={busy}>Add tester</button>
       </form>
       <ul className="rows">{d.testers.map((t) => <li key={t}><p>{t}</p><p className="row"><Sure label="Remove" ask="Remove this tester" disabled={busy} go={() => run('admin_tester', { p_email: t, p_add: false })} /></p></li>)}</ul>
+    </>
+  )
+}
+
+function Team({ d, run, busy, me }: P & { me: string }) {
+  return (
+    <>
+      <p><strong>Crew</strong> check passes, payments and bookings. <strong>Leads</strong> can also change events, the UPI ID, testers and this list.</p>
+      <form className="form form--row" onSubmit={(ev) => {
+        ev.preventDefault()
+        const form = ev.currentTarget, f = new FormData(form)
+        void run('admin_team', { p_email: f.get('email'), p_role: f.get('role') }).then((ok) => { if (ok) form.reset() })
+      }}>
+        <label>Google account<input name="email" type="email" required placeholder="name@mdi.ac.in" /></label>
+        <label>Access<select name="role"><option value="crew">Crew</option><option value="lead">Lead</option></select></label>
+        <button className="btn" disabled={busy}>Add to desk</button>
+      </form>
+      <ul className="rows">{d.team.map((t) => (
+        <li key={t.email}>
+          <p>{t.email}<br />{t.lead ? 'Lead' : 'Crew'}{t.email === me.toLowerCase() && ', you'}</p>
+          {t.email !== me.toLowerCase() && <p className="row">
+            <Sure label={t.lead ? 'Make crew' : 'Make lead'} ask={t.lead ? 'Move them to crew' : 'Give them full control'} disabled={busy} go={() => run('admin_team', { p_email: t.email, p_role: t.lead ? 'crew' : 'lead' })} />
+            <Sure label="Remove" ask="Remove from the desk" disabled={busy} go={() => run('admin_team', { p_email: t.email, p_role: null })} />
+          </p>}
+        </li>
+      ))}</ul>
     </>
   )
 }
