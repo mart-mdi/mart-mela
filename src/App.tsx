@@ -8,7 +8,6 @@ import { FEST } from './data/events'
 import { Bulbs } from './components/Bulbs'
 import { Cuts } from './components/Cuts'
 import { Grain, useDepth } from './components/Depth'
-import { Shooter } from './components/Shooter'
 
 /*
  * One screen, one frame. The fest fills it as a still collage of live footage: every tile is
@@ -91,7 +90,6 @@ export default function App() {
         <div className="crawl__run"><p>{CRAWL}</p><p>{CRAWL}</p></div>
       </div>
 
-      <Shooter />
       <Cuts />
       <div className="flash" aria-hidden="true" />
       {/* an anamorphic lens streak across the frame as the title catches */}

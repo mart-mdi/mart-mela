@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Tape } from '../components/Lockdown'
 import { Shot } from '../components/Panel'
 import { Scene } from '../components/Scene'
-import { Shooter } from '../components/Shooter'
 
 const MAIL = 'mailto:mart@mdi.ac.in?subject=Sponsoring%20MART%20Mela%202027'
 
@@ -81,7 +80,6 @@ export function Sponsors() {
         <p className="row"><a className="btn" href={MAIL}>Email the MART team</a><a className="btn btn--ghost" href="#/about">More about MART</a></p>
         <p>Or find us on <a href="https://www.linkedin.com/in/martmdi">LinkedIn</a> and <a href="https://www.instagram.com/m.a.r.t_mdi/">Instagram</a>.</p>
       </section>
-      <Shooter on="click" />
     </main>
   )
 }

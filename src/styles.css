@@ -484,13 +484,6 @@ body:has(.stage) { overflow: hidden; }
 }
 .caught small { font: 600 clamp(0.9rem, 1.4vw, 1.3rem)/1 var(--cond); letter-spacing: 0.2em; text-transform: uppercase; color: var(--chalk); background: var(--stamp); padding: 0.4em 0.8em 0.35em; rotate: -6deg; animation: rise 0.3s var(--ease-out) 0.15s both; }
 
-/* the range: paint splats on the camera lens wherever you click */
-.range { position: absolute; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
-.splat { position: absolute; translate: -50% -50%; filter: drop-shadow(0 3px 3px #00000070); animation: splat 2.6s var(--ease-out) both; }
-@media (hover: hover) and (pointer: fine) {
-  .stage { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%23ffd21f' stroke-width='2'/%3E%3Cpath d='M18 2v8M18 26v8M2 18h8M26 18h8' stroke='%23ffd21f' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='2' fill='%23ff3348'/%3E%3C/svg%3E") 18 18, crosshair; }
-}
-
 /* news crawl along the bottom edge */
 .crawl {
   position: absolute;
@@ -587,7 +580,6 @@ body:has(.stage) { overflow: hidden; }
 @keyframes streak { 0% { opacity: 0; scale: 0.1 1; } 18% { opacity: 1; } 100% { opacity: 0; scale: 1 1; } }
 @keyframes leak { from { opacity: 0.2; scale: 0.9; } to { opacity: 0.55; scale: 1.08; } }
 @keyframes grain { 0% { translate: 0 0; } 20% { translate: -7% 4%; } 40% { translate: 5% -8%; } 60% { translate: -3% 9%; } 80% { translate: 8% 2%; } }
-@keyframes splat { 0% { scale: 0.2; opacity: 1; } 7% { scale: 1.08; } 12% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; scale: 1; } }
 @keyframes stamp-in { from { scale: 2.2; opacity: 0; } }
 @keyframes crawl { to { translate: -50% 0; } }
 @keyframes swing { to { rotate: 14deg; } }

@@ -1,18 +1,18 @@
 import { Tape } from '../components/Lockdown'
+import { Mascot, type MascotName } from '../components/Mascot'
 import { Scene } from '../components/Scene'
-import { Shooter } from '../components/Shooter'
 
 // MART facts: https://mdi.ac.in/student-life/student-clubs/activity-clubs/mart
 // and https://insideiim.com/m-a-r-t-the-student-run-cooperative-store-mdi-gurgaon-goes-online
 // Mela figures and last year's photos: MART's own sponsorship deck, MART Mela 4.0
 const base = import.meta.env.BASE_URL
 
-const WORK: [string, string][] = [
-  ['Run the store', 'Snacks, toiletries, stationery and sports gear, on campus and online, delivered to your door at night.'],
-  ['Make the merch', 'Hoodies, tees, mugs and more: over 40 designs of our own, and more than 2,000 pieces sold in a single year, to students and to alumni across India.'],
-  ['Settle in new batches', 'Mattresses, blankets and everything else you forget to pack, at prices students can afford.'],
-  ['Show up for the big days', 'Merchandise stalls at convocation and the National Alumni Meet, white tees for Holi, scribble T-shirts for the batch that is leaving.'],
-  ['Keep campus busy', 'Auctions, online quizzes and hoodie design competitions through the year.'],
+const WORK: [string, string, MascotName][] = [
+  ['Run the store', 'Snacks, toiletries, stationery and sports gear, on campus and online, delivered to your door at night.', 'bag'],
+  ['Make the merch', 'Hoodies, tees, mugs and more: over 40 designs of our own, and more than 2,000 pieces sold in a single year, to students and to alumni across India.', 'hoodie'],
+  ['Settle in new batches', 'Mattresses, blankets and everything else you forget to pack, at prices students can afford.', 'bed'],
+  ['Show up for the big days', 'Merchandise stalls at convocation and the National Alumni Meet, white tees for Holi, scribble T-shirts for the batch that is leaving.', 'cap'],
+  ['Keep campus busy', 'Auctions, online quizzes and hoodie design competitions through the year.', 'gavel'],
 ]
 
 const LAST_YEAR: [string, string][] = [
@@ -55,7 +55,7 @@ export function About() {
         <p className="big">MART is MDI's Merchandising and Retailing Team: 41 students who run a real business between classes.</p>
         <img className="crew" src={`${base}img/mela-team.jpg`} alt="The MART team at last year's Mela" loading="lazy" />
         {/* each poster sticks, and the next one lands on top of it */}
-        <ul className="pile">{WORK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
+        <ul className="pile">{WORK.map(([t, d, who]) => <li key={t}><h3>{t}</h3><Mascot name={who} /><p>{d}</p></li>)}</ul>
       </section>
 
       <section className="cause">
@@ -70,7 +70,6 @@ export function About() {
         {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         <p className="faq__shop">Looking for the shop itself? It is at <a href="https://www.martmdi.com/">martmdi.com</a>, and MART posts at <a href="https://www.instagram.com/m.a.r.t_mdi/">@m.a.r.t_mdi</a>.</p>
       </section>
-      <Shooter on="click" />
     </main>
   )
 }

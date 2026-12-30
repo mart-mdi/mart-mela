@@ -77,7 +77,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 [data-go=back]::view-transition-new(root) { animation-name: slide-over-back; }
 @keyframes slide-over-back { from { transform: translateX(calc(-100% - 40px)); } }
 @keyframes slide-away-back { to { transform: translateX(28%); opacity: 0.35; } }
-.range--page { position: fixed; z-index: 12; }
 
 /* ---- the scene on top of every open tab ---- */
 .scene { position: relative; display: grid; align-items: end; min-height: min(calc(100svh - var(--nav-h) - var(--tabbar-h)), 860px); padding: 9rem var(--pad) 2.6rem; overflow: hidden; isolation: isolate; }
@@ -146,6 +145,35 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .pile li:nth-child(4) { background: #ff8a3d; rotate: 2.2deg; }
 .pile li:nth-child(5) { background: var(--chalk); rotate: -2deg; margin-bottom: 0; }
 .page .pile h3 { max-width: 9ch; font-size: clamp(3.6rem, 13vw, 9rem); line-height: 0.84; }
+/* the characters on the posters: transform and opacity only, paused off screen */
+.mascot { position: absolute; right: clamp(1.5rem, 7vw, 8rem); top: 50%; width: min(34vw, 46svh); translate: 0 -50%; overflow: visible; }
+@media (max-width: 760px) { .pile li { gap: 0.7rem; } .mascot { position: static; translate: none; align-self: flex-end; flex: none; width: min(42vw, 22svh); } }
+.mascot * { transform-box: fill-box; transform-origin: 50% 100%; animation-play-state: paused; }
+.mascot.is-on * { animation-play-state: running; }
+.m-2 { animation-delay: 0.18s !important; } .m-3 { animation-delay: 0.36s !important; }
+.m-blink { transform-origin: 50% 50% !important; animation: m-blink 4.2s linear infinite; }
+.m-hop { animation: m-hop 1.8s var(--ease-out) infinite; }
+.m-pop { animation: m-pop 1.8s var(--ease-out) infinite; }
+.m-swing { transform-box: view-box !important; transform-origin: 131px 22px !important; animation: m-swing 2.6s ease-in-out infinite alternate; }
+.m-breathe { animation: m-breathe 2.4s ease-in-out infinite alternate; }
+.m-z { animation: m-z 2.4s ease-in-out infinite; }
+.m-toss { transform-origin: 50% 60% !important; animation: m-toss 2.6s infinite; }
+.m-tassel { transform-origin: 0 0 !important; animation: m-swing 1.3s ease-in-out infinite alternate; }
+.m-bit { transform-origin: 50% 50% !important; animation: m-bit 2.6s ease-in-out infinite; }
+.m-bang { transform-box: view-box !important; transform-origin: 226px 149px !important; animation: m-bang 2s infinite; }
+.m-squash { animation: m-squash 2s infinite; }
+.m-hit { opacity: 0; transform-origin: 50% 100% !important; animation: m-hit 2s infinite; }
+@keyframes m-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes m-hop { 0%, 100% { transform: scale(1.05, 0.94); } 30% { transform: scale(0.98, 1.04); } 60% { transform: none; } }
+@keyframes m-pop { 0%, 100% { transform: translateY(26px); } 35% { transform: translateY(-8px) rotate(-4deg); } 70% { transform: translateY(4px) rotate(3deg); } }
+@keyframes m-swing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes m-breathe { from { transform: scaleY(0.88); } to { transform: scaleY(1.06); } }
+@keyframes m-z { 0% { opacity: 0; transform: translateY(16px) rotate(-10deg); } 40%, 65% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) rotate(8deg); } }
+@keyframes m-toss { 0%, 100% { transform: translateY(14px) scale(1.04, 0.94); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); } 45% { transform: translateY(-30px) rotate(-10deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); } 85% { transform: translateY(8px) rotate(3deg); } }
+@keyframes m-bit { 0%, 100% { transform: translateY(12px) rotate(0deg) scale(0.7); } 45% { transform: translateY(-20px) rotate(160deg) scale(1.15); } }
+@keyframes m-bang { 0%, 8% { transform: rotate(0deg); animation-timing-function: var(--ease-out); } 48%, 58% { transform: rotate(30deg); animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6); } 70% { transform: rotate(0deg); } 76% { transform: rotate(5deg); } 82%, 100% { transform: rotate(0deg); } }
+@keyframes m-squash { 0%, 69%, 84%, 100% { transform: none; } 73% { transform: scale(1.06, 0.8); } }
+@keyframes m-hit { 0%, 69% { opacity: 0; transform: scale(0.7); } 72% { opacity: 1; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(1.15); } }
 .pile p { max-width: 40ch; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.35; font-weight: 600; }
 .page .cause { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(4rem, 9vw, 7rem); min-height: 80svh; padding-block: 9rem 3rem; display: grid; align-content: end; gap: 1.1rem; }
 .cause img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
@@ -354,3 +382,5 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 /* a poster across the whole wall, for an event that would sit alone on its row */
 .card.card--full { grid-column: 1 / -1; grid-row: auto; aspect-ratio: auto; min-height: 13rem; rotate: -0.6deg; }
 .page .card--full h3 { font-size: clamp(3.2rem, 9vw, 6.5rem); }
+
+@media (prefers-reduced-motion: reduce) { .mascot * { animation: none !important; } }

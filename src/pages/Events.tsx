@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Star } from '../components/Hud'
 import { Shot } from '../components/Panel'
 import { Scene } from '../components/Scene'
-import { Shooter } from '../components/Shooter'
 import { EVENTS, ZONES, type MelaEvent, type Zone } from '../data/events'
 
 const base = import.meta.env.BASE_URL
@@ -63,7 +62,6 @@ export function Events() {
           <ul className="evidence">{EVENTS.filter((e) => e.zone === z.key).map((e) => <Card key={e.id} e={e} />)}</ul>
         </section>
       ))}
-      <Shooter on="click" />
     </main>
   )
 }
