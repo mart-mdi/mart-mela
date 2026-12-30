@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { Board, Wheel } from './components/Marquee'
+import { Marquee } from './components/Marquee'
 import { About } from './pages/About'
 import { Events } from './pages/Events'
 import { Register } from './pages/Register'
@@ -16,11 +16,11 @@ const Book = lazy(() => import('./pages/Book'))
 const Desk = lazy(() => import('./pages/Desk'))
 
 const TABS = [
-  { to: '#/about', name: 'About', title: 'About us · MART Mela', page: <About /> },
-  { to: '#/events', name: 'Events', title: 'Events · MART Mela', page: <Events /> },
-  { to: '#/', name: 'Home', title: 'MART Mela · 16 Jan 2027 · MDI Gurgaon', page: <Home /> },
-  { to: '#/sponsors', name: 'Sponsors', title: 'Sponsor the Mela · MART Mela', page: <Sponsors /> },
-  { to: '#/register', name: 'Register', title: 'Registration · MART Mela', page: <Register /> },
+  { to: '#/about', name: 'About', clip: 'booth', focus: '70% 50%', title: 'About us · MART Mela', page: <About /> },
+  { to: '#/events', name: 'Events', clip: 'fire', focus: '62% 60%', title: 'Events · MART Mela', page: <Events /> },
+  { to: '#/', name: 'Home', clip: 'wheel', focus: '50% 45%', title: 'MART Mela · 16 Jan 2027 · MDI Gurgaon', page: <Home /> },
+  { to: '#/sponsors', name: 'Sponsors', clip: 'candy', focus: '50% 30%', title: 'Sponsor the Mela · MART Mela', page: <Sponsors /> },
+  { to: '#/register', name: 'Register', clip: 'paintball', focus: '72% 45%', title: 'Registration · MART Mela', page: <Register /> },
 ]
 
 const HOME = TABS[2]
@@ -67,14 +67,13 @@ export default function Site() {
     document.getElementById('main')?.focus({ preventScroll: true })
   }, [tab])
 
+  const at = TABS.findIndex((t) => t === tab) // -1 for the pages behind Register
+
   return (
     <>
       <nav className="tabs" aria-label="Main">
-        <Board />
         <a className="tabs__logo" href="#/" tabIndex={-1} aria-hidden="true">MART Mela</a>
-        {TABS.map((t) => (
-          <a key={t.to} className={`tabs__tab${t === HOME ? ' tabs__tab--home' : ''}`} href={t.to} aria-current={t === tab || (t.to === '#/register' && BEHIND.some((b) => b === tab)) ? 'page' : undefined}>{t === HOME && <Wheel big={t === tab} />}<span>{t.name}</span></a>
-        ))}
+        <Marquee tabs={TABS} current={at < 0 ? TABS.length - 1 : at} />
         <p className="tabs__date" aria-hidden="true">Sat 16 Jan 2027</p>
       </nav>
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
