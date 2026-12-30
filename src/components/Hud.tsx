@@ -54,7 +54,7 @@ export function Hud({ done }: { done: boolean }) {
           ))}
         </div>
       </div>
-      {hot && <p className="caught" aria-hidden="true"><span>Nice try</span><small>Still locked till 16.01.27</small></p>}
+      {hot && <p className="caught" aria-hidden="true"><span>Nice try</span><small>Still locked till 17.01.27</small></p>}
       <div className="bar bar--bottom">
         <p className="bar__clock" aria-hidden="true">{fmt.format(now).replace(',', '')} IST</p>
         <p className="bar__lock"><Padlock className="bar__padlock" />{done ? 'The gates are open' : 'Locked down until the day'}</p>
