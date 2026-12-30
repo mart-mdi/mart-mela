@@ -23,7 +23,7 @@ function wantsVideo() {
  * `order`, so a dozen decoders don't spin up in the same frame), fades in once it is actually
  * playing, and pauses whenever the tile is hidden (phones hide some, tab switches hide all).
  */
-export function Shot({ s, order }: { s: ShotData; order: number }) {
+export function Shot({ s, order, lazy }: { s: ShotData; order: number; lazy?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function Shot({ s, order }: { s: ShotData; order: number }) {
 
   return (
     <div className={`shot ${s.at}${s.video ? '' : ' shot--still'}`}>
-      <img src={still} alt="" decoding="async" style={{ objectPosition: s.focus }} />
+      <img src={still} alt="" decoding="async" loading={lazy ? 'lazy' : undefined} style={{ objectPosition: s.focus }} />
       {s.video && (
         <video
           ref={ref}

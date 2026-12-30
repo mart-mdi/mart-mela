@@ -21,6 +21,7 @@ uniform sampler2D uMask;
 uniform float uTime;
 uniform float uAspect;
 uniform float uIgnite;
+uniform float uCool; // 1 on Home; lower on the smaller titles, whose flames would burn out white
 uniform float uTall; // canvas height in ems over the one-line title's: keeps flames the same size when the words stack
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -67,7 +68,7 @@ void main() {
   float tongues = smoothstep(0.26, 0.75, n2 + 0.4 * (n1 - 0.5));
   heat = heat * (0.3 + 1.25 * tongues) - 0.15 * (1.0 - n1);
   // stacked words feed each other: cool them so the fire stays orange instead of burning out white
-  heat = clamp(heat * ig * (uTall > 1.05 ? 0.58 : 1.0), 0.0, 1.0);
+  heat = clamp(heat * ig * (uTall > 1.05 ? 0.58 : uCool), 0.0, 1.0);
 
   // smoke: far above the strokes, where the fire has burnt out, slow dark wisps rise
   float far = texture2D(uMask, uv - vec2(sway * 4.0, 0.26 / uTall * ig)).g + texture2D(uMask, uv - vec2(-sway * 3.0, 0.36 / uTall * ig)).g;
@@ -90,7 +91,7 @@ function canRun() {
   return !!c.getContext('webgl', { premultipliedAlpha: true })
 }
 
-export function FireTitle({ words, lit = false }: { words: string[]; lit?: boolean }) {
+export function FireTitle({ words, lit = false, cool = false, label }: { words: string[]; lit?: boolean; cool?: boolean; label?: string }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [gl, setGl] = useState<boolean | null>(null)
@@ -137,6 +138,7 @@ export function FireTitle({ words, lit = false }: { words: string[]; lit?: boole
     const uIgnite = g.getUniformLocation(prog, 'uIgnite')
     const uTall = g.getUniformLocation(prog, 'uTall')
     g.uniform1i(g.getUniformLocation(prog, 'uMask'), 0)
+    g.uniform1f(g.getUniformLocation(prog, 'uCool'), cool ? 0.62 : 1)
     g.enable(g.BLEND)
     g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
 
@@ -186,6 +188,7 @@ export function FireTitle({ words, lit = false }: { words: string[]; lit?: boole
 
     let raf = 0
     let alive = true
+    let seen = true
     const start = performance.now() - (lit ? 3300 : 0)
     const frame = (now: number) => {
       const t = (now - start) / 1000
@@ -200,25 +203,34 @@ export function FireTitle({ words, lit = false }: { words: string[]; lit?: boole
     }
 
     const ro = new ResizeObserver(() => build())
+    // scrolled away: stop drawing until it comes back
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting === seen) return
+      seen = e.isIntersecting
+      cancelAnimationFrame(raf)
+      if (seen && title.classList.contains('is-gl')) raf = requestAnimationFrame(frame)
+    })
+    io.observe(canvas)
     document.fonts.load(`900 100px "Big Shoulders Display"`).finally(() => {
       if (!alive) return
       build()
       ro.observe(title)
       title.classList.add('is-gl')
-      raf = requestAnimationFrame(frame)
+      if (seen) raf = requestAnimationFrame(frame)
     })
 
     return () => {
       alive = false
       cancelAnimationFrame(raf)
       ro.disconnect()
+      io.disconnect()
     }
-  }, [gl, lit])
+  }, [gl, lit, cool])
 
   const w = words.map((x, i) => <span key={i}><span className="w">{x}</span>{i < words.length - 1 ? ' ' : ''}</span>)
   return (
     <h1 ref={titleRef} className="fire">
-      <span className="sr-only">{words.join(' ')}</span>
+      <span className="sr-only">{label ?? words.join(' ')}</span>
       {gl === false && <span className="fire__flame" aria-hidden="true">{w}</span>}
       {gl && <canvas ref={canvasRef} className="fire__gl" aria-hidden="true" />}
       {/* the letters' depth: a dark extruded block behind the face, like a heavy sign */}

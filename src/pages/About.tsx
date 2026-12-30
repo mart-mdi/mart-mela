@@ -1,4 +1,6 @@
-import { FEST } from '../data/events'
+import { Tape } from '../components/Lockdown'
+import { Scene } from '../components/Scene'
+import { Shooter } from '../components/Shooter'
 
 // MART facts: https://mdi.ac.in/student-life/student-clubs/activity-clubs/mart
 // and https://insideiim.com/m-a-r-t-the-student-run-cooperative-store-mdi-gurgaon-goes-online
@@ -22,34 +24,35 @@ const FAQ: [string, string][] = [
 export function About() {
   return (
     <main id="main" tabIndex={-1} className="page">
-      <header className="top top--photo">
-        <img src={`${base}cuts/wheel.jpg`} alt="" />
-        <h1>The campus shop is throwing a fest</h1>
-      </header>
+      <Scene clips={['wheel', 'booth']} words={["Who's", 'MART?']} fit={6}>
+        <p className="big">The students who run MDI Gurgaon's campus store. This time, we are throwing a fest.</p>
+        <p><a className="btn" href="#/events">See the events</a></p>
+      </Scene>
 
       <section className="lede">
-        <p className="big">MART is the Merchandising and Retail Team at MDI Gurgaon: the students who run the campus co-operative store.</p>
-        <p>MART Mela is our fest. For one day the campus turns into a fairground, with laser tag, paintball, a bull to fall off, craftspeople at work, food stalls and a stage that runs on fire. It happens on {FEST.date.replace('Sat', 'Saturday').replace('Jan', 'January')}.</p>
-        <p><a className="btn" href="#/events">See the events</a></p>
+        <p className="shout">For one day the campus turns into a fairground: laser tag, paintball, a bull to fall off, craftspeople at work, food stalls and a stage that runs on fire.</p>
+        <p className="big">MART is the Merchandising and Retail Team. MART Mela is on Saturday 16 January 2027.</p>
       </section>
 
-      <section className="work">
+      <section className="rest">
         <h2>What we do the rest of the year</h2>
-        <dl>{WORK.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        {/* each poster sticks, and the next one lands on top of it */}
+        <ul className="pile">{WORK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
       </section>
 
       <section className="cause">
+        <img src={`${base}img/food.jpg`} alt="" loading="lazy" />
+        <Tape className="tape--cause" />
         <h2>None of the profit is ours</h2>
-        <p>MART is non-profit. What the store makes goes to a social cause at the end of every financial year.</p>
+        <p className="big">MART is non-profit. What the store makes goes to a social cause at the end of every financial year.</p>
       </section>
-
-      <figure className="wide-photo"><img src={`${base}img/food.jpg`} alt="" loading="lazy" /></figure>
 
       <section className="faq">
         <h2>Questions</h2>
         {FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}
         <p className="faq__shop">Looking for the shop itself? It is at <a href="https://www.martmdi.com/">martmdi.com</a>, and MART posts at <a href="https://www.instagram.com/m.a.r.t_mdi/">@m.a.r.t_mdi</a>.</p>
       </section>
+      <Shooter on="click" />
     </main>
   )
 }

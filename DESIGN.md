@@ -43,8 +43,12 @@ No event times. Photos are Unsplash placeholders listed in `public/photos/SOURCE
 
 ## Tabs and pages
 
-Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. Only Home loads the video and WebGL.
+Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. The active tab is a torn strip of tape, and a strip whips across the screen when the tab changes.
 - Home on phones has its own composition: four full-width clips stacked top to bottom, title in two lines, front tape under MELA, countdown across the full width, two buttons. No crawl or bottom bar. The opening plays once per visit.
-- Pages: same black, tape yellow and Big Shoulders. Content sits in ruled ledgers, not cards; one full-bleed tape-yellow band per page. Events are a photo wall per zone, with unphotographed events set as large type.
+- Every open tab is another corner of Home's fairground. `src/components/Scene.tsx` is its top: two live clips, bulbs, sirens, tape and a burning title. Clips and fire stop when scrolled away.
+- Events is an evidence wall: prints and paper posters taped up crooked, with zone tabs printed on a sticky strip of tape. Only clips of about 1 MB or less play on cards.
+- About stacks loud paper posters with `position: sticky`. Sponsors prints a typed brand name on the tape and on an event.
+- Paper colours: tape yellow, #ff6a88, sea, #ff8a3d, chalk, always with ink text. Tilt stays under 3 degrees so text reads.
+- Booking and the desk (`#/book`, `#/desk`) are tickets and stubs in the same colours, with no video or WebGL, because they carry the registration rush.
 - Register is a stall with its shutter down. Swap `src/pages/Register.tsx` when registration opens.
 - Photos in `public/img` are stock placeholders; replace under the same names.

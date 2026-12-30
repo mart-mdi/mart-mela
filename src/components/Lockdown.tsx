@@ -60,7 +60,7 @@ const TAPE = ['Police line', 'Do not cross', 'MART Mela', 'Lockdown 16.01.27']
  * Police tape, printed like the real roll: words in fixed panels, not a ticker. The layers on
  * top (crease lines, a sheen that rolls along it in the wind) are CSS. Poke it and it twangs.
  */
-export function Tape({ className }: { className: string }) {
+export function Tape({ className, words = TAPE }: { className: string; words?: string[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const twang = () => {
     window.dispatchEvent(new Event('mela:poke'))
@@ -73,7 +73,7 @@ export function Tape({ className }: { className: string }) {
   return (
     <div ref={ref} className={`tape ${className}`} aria-hidden="true" onPointerDown={twang}>
       <div className="tape__print">
-        {Array.from({ length: 5 }, (_, k) => TAPE.map((w, i) => <span key={`${k}${i}`}>{w}</span>))}
+        {Array.from({ length: 5 }, (_, k) => words.map((w, i) => <span key={`${k}${i}`}>{w}</span>))}
       </div>
     </div>
   )

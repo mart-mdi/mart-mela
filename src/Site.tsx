@@ -44,9 +44,10 @@ const find = () => {
 export default function Site() {
   const [tab, setTab] = useState(find)
   const first = useRef(true)
+  const [moved, setMoved] = useState(false)
 
   useEffect(() => {
-    const on = () => setTab(find())
+    const on = () => { setTab(find()); setMoved(true) }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
@@ -66,6 +67,8 @@ export default function Site() {
           <a key={t.to} className="tabs__tab" href={t.to} aria-current={t === tab || (t.to === '#/register' && BEHIND.some((b) => b === tab)) ? 'page' : undefined}>{t.icon}<span>{t.name}</span></a>
         ))}
       </nav>
+      {/* a strip of tape whips across as the tab changes */}
+      {moved && TABS.some((t) => t === tab) && <div key={tab.to} className="wipe" aria-hidden="true" />}
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
     </>
   )

@@ -1,3 +1,4 @@
+import { Tape } from '../components/Lockdown'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { isLocal, rpc, signInGoogle, signInLocal, signOut, whoAmI, type State } from './api'
 import { renderGoogleButton } from './google'
@@ -29,6 +30,7 @@ export function Gate({ title, children }: { title: string; children: (s: State, 
   if (seen.step === 'refused') return wall('Not open yet', <><p>Booking is being tested by the MART team. {seen.email} is not on the tester list.</p><p><button className="btn" onClick={() => void leave()}>Use another account</button></p></>)
   return (
     <main id="main" tabIndex={-1} className="page desk">
+      <Tape className="tape--desk" />
       <header className="desk__head">
         <h1>{title}</h1>
         <p>{seen.email} <button className="link" onClick={() => void leave()}>Sign out</button></p>

@@ -23,8 +23,10 @@ export interface MelaEvent {
   line: string
   zone: Zone
   heat: 1 | 2 | 3 | 4 | 5
-  /** File in public/. No photo yet: the event is listed by name instead. */
+  /** File in public/. No photo yet: the event gets a printed poster instead. */
   photo?: string
+  /** Clip in public/video that plays on the event's card. Only the light ones (about 1 MB or less). */
+  clip?: string
   /** How much of the photo wall it takes. */
   span?: 'lead' | 'wide' | 'tall'
 }
@@ -39,32 +41,32 @@ export const FEST = {
 
 export const EVENTS: MelaEvent[] = [
   // Laser tag (and likely paintball) will be capped, registered events.
-  { id: 'laser', name: 'Laser Tag', line: 'Lights off. Vests on. Trust nobody.', zone: 'games', heat: 5, photo: 'cuts/laser.jpg', span: 'lead' },
-  { id: 'paintball', name: 'Paintball', line: 'Wear something you hate.', zone: 'games', heat: 5, photo: 'cuts/paintball.jpg' },
-  { id: 'vr', name: 'VR Games', line: 'Step into another world. Try not to walk into this one.', zone: 'games', heat: 4, photo: 'cuts/vr.jpg' },
-  { id: 'ps5', name: 'PlayStation 5', line: 'Controllers out. Settle it on screen.', zone: 'games', heat: 3, photo: 'cuts/ps5.jpg' },
+  { id: 'laser', name: 'Laser Tag', line: 'Lights off. Vests on. Trust nobody.', zone: 'games', heat: 5, photo: 'cuts/laser.jpg', clip: 'laser', span: 'lead' },
+  { id: 'paintball', name: 'Paintball', line: 'Wear something you hate.', zone: 'games', heat: 5, photo: 'cuts/paintball.jpg', clip: 'paintball' },
+  { id: 'vr', name: 'VR Games', line: 'Step into another world. Try not to walk into this one.', zone: 'games', heat: 4, photo: 'cuts/vr.jpg', clip: 'vr' },
+  { id: 'ps5', name: 'PlayStation 5', line: 'Controllers out. Settle it on screen.', zone: 'games', heat: 3, photo: 'cuts/ps5.jpg', clip: 'ps5' },
 
-  { id: 'jungle', name: 'Jungle Bouncy', line: 'Shoes off. Dignity optional.', zone: 'games', heat: 4, photo: 'cuts/bouncy.jpg' },
+  { id: 'jungle', name: 'Jungle Bouncy', line: 'Shoes off. Dignity optional.', zone: 'games', heat: 4, photo: 'cuts/bouncy.jpg', span: 'wide' },
   { id: 'mouse', name: 'Mickey Mouse, the big one', line: 'The biggest inflatable on the lawn.', zone: 'games', heat: 3 },
   { id: 'bull', name: 'Bull Ride', line: 'Hold on. Then hold on harder.', zone: 'games', heat: 5, photo: 'cuts/bull.jpg' },
   { id: 'sumo', name: 'Sumo Fight', line: 'Suit up. Push. Fall over.', zone: 'games', heat: 5 },
-  { id: 'cricket', name: 'Cricket Bowling Machine', line: 'Face the machine. Keep your stumps.', zone: 'games', heat: 4, photo: 'img/cricket.jpg' },
+  { id: 'cricket', name: 'Cricket Bowling Machine', line: 'Face the machine. Keep your stumps.', zone: 'games', heat: 4, photo: 'img/cricket.jpg', span: 'wide' },
   { id: 'balloon', name: 'Balloon Shooting', line: 'Aim. Pop. Brag.', zone: 'games', heat: 3, photo: 'cuts/balloons.jpg' },
   { id: 'hockey', name: 'Air Hockey', line: 'Best of seven. No mercy.', zone: 'games', heat: 3, photo: 'img/hockey.jpg' },
   { id: 'pottery', name: 'Pottery', line: 'Get your hands on the wheel.', zone: 'crafts', heat: 2, photo: 'img/pottery.jpg', span: 'lead' },
   { id: 'caricature', name: 'Caricature', line: 'Three artists. One big head. Yours.', zone: 'crafts', heat: 1, photo: 'img/caricature.jpg' },
   { id: 'bangle', name: 'Lakh Bangle Maker', line: 'Watch it made. Wear it home.', zone: 'crafts', heat: 1, photo: 'img/bangle.jpg', span: 'wide' },
-  { id: 'facepaint', name: 'Face Paint', line: 'Leave looking like someone else.', zone: 'crafts', heat: 1, photo: 'cuts/facepaint.jpg' },
+  { id: 'facepaint', name: 'Face Paint', line: 'Leave looking like someone else.', zone: 'crafts', heat: 1, photo: 'cuts/facepaint.jpg', clip: 'facepaint' },
   { id: 'food', name: 'Food Stalls', line: 'Eat your way round the mela.', zone: 'food', heat: 2, photo: 'img/food.jpg', span: 'wide' },
-  { id: 'candy', name: 'Candy Floss', line: 'Pink clouds, on a stick.', zone: 'food', heat: 1, photo: 'cuts/candy.jpg', span: 'wide' },
+  { id: 'candy', name: 'Candy Floss', line: 'Pink clouds, on a stick.', zone: 'food', heat: 1, photo: 'cuts/candy.jpg', clip: 'candy', span: 'wide' },
 
-  { id: 'booths', name: 'Photo Booths', line: 'Props, poses, proof you were here.', zone: 'photos', heat: 1 },
+  { id: 'booths', name: 'Photo Booths', line: 'Props, poses, proof you were here.', zone: 'photos', heat: 1, span: 'lead' },
   { id: 'unicycle', name: 'Unicycle Artist', line: 'One wheel. Zero chill.', zone: 'photos', heat: 3 },
   { id: 'stilt', name: 'Stilt Walker', line: 'Look up.', zone: 'photos', heat: 2 },
   { id: 'gorilla', name: 'Gorilla', line: 'Loose on campus. Do not feed.', zone: 'photos', heat: 4 },
   { id: 'panda', name: 'Panda', line: 'Free hugs, probably.', zone: 'photos', heat: 1 },
 
-  { id: 'fire', name: 'Fire Juggler', line: 'Things that should not be thrown, thrown.', zone: 'stage', heat: 5, photo: 'cuts/fire.jpg', span: 'lead' },
+  { id: 'fire', name: 'Fire Juggler', line: 'Things that should not be thrown, thrown.', zone: 'stage', heat: 5, photo: 'cuts/fire.jpg', clip: 'fire', span: 'lead' },
   { id: 'shadow', name: 'Shadow Show', line: 'Two hands, one lamp, a whole story.', zone: 'stage', heat: 2, photo: 'img/shadow.jpg', span: 'tall' },
   { id: 'retro', name: 'Retro Musician', line: 'Old songs, loud. Sing along.', zone: 'stage', heat: 3, photo: 'img/retro.jpg', span: 'tall' },
 ]

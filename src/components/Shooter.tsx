@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 /*
  * The page is a range: click or tap anywhere (except the tape) and a paintball hits the camera
  * lens, with a firework bursting at the same spot. Splats drip in, hang for a moment and fade.
+ * On pages that scroll it listens for clicks, so a thumb dragging the page doesn't fire.
  * At most eight on screen. Off for reduced motion.
  */
 
@@ -24,13 +25,13 @@ function blob() {
 
 let uid = 0
 
-export function Shooter() {
+export function Shooter({ on = 'pointerdown' }: { on?: 'pointerdown' | 'click' }) {
   const [splats, setSplats] = useState<Splat[]>([])
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const onDown = (e: PointerEvent) => {
-      if ((e.target as Element).closest('.tape, a, button')) return
+      if ((e.target as Element).closest('.tape, a, button, input, label, summary')) return
       window.dispatchEvent(new CustomEvent('mela:shot', { detail: { x: e.clientX, y: e.clientY } }))
       const s: Splat = {
         id: ++uid,
@@ -44,12 +45,12 @@ export function Shooter() {
       setSplats((all) => [...all.slice(-7), s])
       window.setTimeout(() => setSplats((all) => all.filter((x) => x.id !== s.id)), 2600)
     }
-    window.addEventListener('pointerdown', onDown)
-    return () => window.removeEventListener('pointerdown', onDown)
-  }, [])
+    window.addEventListener(on, onDown)
+    return () => window.removeEventListener(on, onDown)
+  }, [on])
 
   return (
-    <div className="range" aria-hidden="true">
+    <div className={`range${on === 'click' ? ' range--page' : ''}`} aria-hidden="true">
       {splats.map((s) => (
         <svg
           key={s.id}
