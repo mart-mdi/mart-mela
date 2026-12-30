@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:db": "node supabase/tests/run.mjs"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
@@ -21,6 +22,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "pg": "^8.23.1",
     "typescript": "~5.9",
     "vite": "^8.4.4"
   }

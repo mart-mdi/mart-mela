@@ -1,0 +1,173 @@
+// Runs the real migration on a real Postgres (many connections, real locks) and checks two things:
+// the rules, and that 1,000 students tapping at once can never overbook a slot.
+//   npm run test:db
+import EmbeddedPostgres from 'embedded-postgres'
+import pg from 'pg'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const PORT = 54391
+const dir = mkdtempSync(join(tmpdir(), 'mela-pg-'))
+const server = new EmbeddedPostgres({ databaseDir: join(dir, 'db'), user: 'postgres', password: 'local-test-only', port: PORT, persistent: false,
+  initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog() {}, onError() {} })
+const conn = { host: 'localhost', port: PORT, user: 'postgres', password: 'local-test-only', database: 'postgres' }
+
+const STUB = `
+  create role anon nologin; create role authenticated nologin;
+  grant usage on schema public to anon, authenticated;
+  create schema auth; grant usage on schema auth to anon, authenticated;
+  create table auth.users (id uuid primary key);
+  create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(auth.jwt() ->> 'sub', '')::uuid $$;
+  create schema storage; grant usage on schema storage to authenticated;
+  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
+  grant select, insert on storage.objects to authenticated; alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;`
+
+let pool, db
+const person = (n, email = `s${n}@mdi.ac.in`, provider = 'google') => ({ sub: randomUUID(), email, roll: `R${n}`, app_metadata: { provider } })
+
+/** One API call, the way Supabase makes it: its own transaction, as the signed-in user. */
+async function as(who, sql, args = []) {
+  const c = await pool.connect()
+  try {
+    await c.query('begin')
+    await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(who ?? {})])
+    await c.query(`set local role ${who ? 'authenticated' : 'anon'}`)
+    const r = await c.query(sql, args)
+    await c.query('commit')
+    return r.rows[0] ? Object.values(r.rows[0])[0] : undefined
+  } catch (e) { await c.query('rollback'); throw e } finally { c.release() }
+}
+const claim = (w, slot) => as(w, 'select claim($1)', [slot])
+const refuse = (p, msg) => assert.rejects(p, (e) => { assert.match(e.message, msg); return true })
+async function enrol(list) {
+  await db.query('insert into auth.users select unnest($1::uuid[])', [list.map((p) => p.sub)])
+  await db.query(`insert into profiles select * from unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[])`,
+    [list.map((p) => p.sub), list.map((p) => p.email), list.map((p) => `Student ${p.roll}`), list.map((p) => p.roll), list.map(() => '9876543210')])
+}
+async function event(id, price, caps, opens = "now() - interval '1 minute'") {
+  await db.query(`insert into events (id, name, price, opens_at) values ($1, $1, $2, ${opens})`, [id, price])
+  const out = []
+  for (const [i, c] of caps.entries()) out.push((await db.query('insert into slots (event_id, label, capacity) values ($1, $2, $3) returning id', [id, `Slot ${i + 1}`, c])).rows[0].id)
+  return out
+}
+const taken = async (slot) => (await db.query(`select count(*)::int n from bookings where slot_id = $1 and status in ('held','review','confirmed')`, [slot])).rows[0].n
+const pct = (a, p) => Math.round(a.sort((x, y) => x - y)[Math.floor((a.length - 1) * p)])
+
+async function rules() {
+  const [a, b, c] = [person('a1'), person('a2'), person('a3')]
+  const admin = person('adm', 'mart@mdi.ac.in'), gmail = person('g', 'x@gmail.com'), fake = person('f', 's9@mdi.ac.in', 'email')
+  await enrol([a, b, c, gmail, fake])
+  await db.query(`insert into admins values ('mart@mdi.ac.in')`)
+  const [free] = await event('free', 0, [1]), [paid] = await event('paid', 150, [1]), [later] = await event('later', 0, [5], "now() + interval '1 hour'")
+  const [locked] = await event('locked', 0, [5], 'null')
+
+  // demo mode: testers only
+  assert.deepEqual(await as(a, 'select my_state()'), { allowed: false })
+  await refuse(claim(a, free), /not_allowed/)
+  await as(admin, 'select admin_tester($1, true)', [a.email.toUpperCase()])
+  assert.equal((await as(a, 'select my_state()')).allowed, true)
+  await db.query('update settings set open_to_all = true')
+  await refuse(claim(gmail, free), /not_allowed/)
+  await refuse(claim(fake, free), /not_allowed/)
+  await refuse(as(null, 'select claim($1)', [free]), /permission denied/)
+  for (const t of ['bookings', 'profiles', 'events', 'slots', 'testers', 'admins', 'settings'])
+    await refuse(as(a, `select * from ${t}`), /permission denied/)
+  await refuse(as(a, 'select admin_state()'), /not_admin/)
+  await refuse(as(a, 'select admin_add($1, $2, $3, $4)', [free, 'x', 'y', '']), /not_admin/)
+  await refuse(as(a, 'select sweep()'), /permission denied/)
+  await refuse(as(a, 'select _settle($1)', [free]), /permission denied/)
+
+  // opening time
+  await refuse(claim(a, later), /not_open/); await refuse(claim(a, locked), /not_open/)
+
+  // free: seat, waitlist, second tap, cancel moves the waitlist up
+  const first = await claim(a, free)
+  assert.equal(first.status, 'confirmed'); assert.equal((await claim(a, free)).id, first.id)
+  const w = await claim(b, free); assert.equal(w.status, 'waitlist'); assert.equal(w.ahead, 0)
+  assert.equal((await claim(c, free)).ahead, 1)
+  await refuse(as(b, 'select cancel_booking($1)', [first.id]), /no_booking/)
+  await as(a, 'select cancel_booking($1)', [first.id])
+  assert.equal((await claim(b, free)).status, 'confirmed'); assert.equal((await claim(c, free)).status, 'waitlist')
+
+  // paid: held, payment, review, confirm
+  const h = await claim(a, paid); assert.equal(h.status, 'held'); assert.equal(h.amount, 150)
+  assert.equal((await claim(b, paid)).status, 'waitlist')
+  const shot = `${a.sub}/p.jpg`
+  await refuse(as(a, 'select submit_payment($1, $2, $3)', [h.id, '123', shot]), /bad_utr/)
+  await refuse(as(a, 'select submit_payment($1, $2, $3)', [h.id, '123456789012', shot]), /no_screenshot/)
+  await refuse(as(a, `insert into storage.objects (bucket_id, name) values ('payments', '${b.sub}/x.jpg')`), /row-level security/)
+  await db.query(`insert into storage.objects (bucket_id, name) values ('payments', $1)`, [shot])
+  assert.equal((await as(a, 'select submit_payment($1, $2, $3)', [h.id, '123456789012', shot])).status, 'review')
+  await refuse(as(a, 'select cancel_booking($1)', [h.id]), /ask_mart/)
+  await as(admin, 'select admin_decide($1, $2)', [h.id, 'rejected'])
+  const up = await claim(b, paid); assert.equal(up.status, 'held', 'a rejected payment hands the seat to the waitlist')
+
+  // a hold that runs out goes to the next person, and frees its owner to book again
+  await db.query(`update bookings set hold_until = now() - interval '1 second' where id = $1`, [up.id])
+  await claim(c, paid); assert.equal(await taken(paid), 1)
+  assert.equal((await claim(b, paid)).status, 'waitlist')
+
+  // by hand, capacity change, check-in
+  await refuse(as(admin, 'select admin_add($1, $2, $3, $4)', [free, 'Alum One', 'AL1', '']), /full/)
+  await as(admin, 'select admin_save_slot($1, $2, $3, $4)', ['free', free, 'Slot 1', 3])
+  assert.equal((await claim(c, free)).status, 'confirmed', 'raising capacity moves the waitlist up')
+  const al = await as(admin, 'select admin_add($1, $2, $3, $4)', [free, 'Alum One', 'al 1', ''])
+  await refuse(as(admin, 'select admin_add($1, $2, $3, $4)', [later, 'S', 'R1', '']).then(() => as(admin, 'select admin_add($1, $2, $3, $4)', [later, 'S', 'R1', ''])), /already_booked/)
+  assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, true)
+  assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, false, 'a pass works once')
+  console.log('rules: all checks passed')
+}
+
+async function rush(name, { students, connections, caps, price, cancels }) {
+  const slots = await event(name, price, caps)
+  const list = Array.from({ length: students }, (_, i) => person(`${name}${i}`))
+  await enrol(list)
+  await pool.end(); pool = new pg.Pool({ ...conn, max: connections })
+  await Promise.all(Array.from({ length: connections }, () => pool.query('select pg_sleep(0.05)')))
+  let peak = 0, watching = true
+  const watch = (async () => { while (watching) { for (const [i, s] of slots.entries()) { const n = await taken(s); peak = Math.max(peak, n - caps[i]) } } })()
+  const ms = [], errors = []
+  const t0 = performance.now()
+  await Promise.all(list.map(async (p, i) => {
+    const slot = slots[i % slots.length]
+    const tap = async (s) => { const t = performance.now(); try { return await claim(p, s) } catch (e) { errors.push(e.message) } finally { ms.push(performance.now() - t) } }
+    // a third double-tap, and some tap two different slots of the event at the same moment
+    const got = (await Promise.all([tap(slot), ...(i % 3 === 0 ? [tap(slot)] : []), ...(i % 7 === 0 ? [tap(slots[(i + 1) % slots.length])] : [])]))[0]
+    if (got && i % 10 < cancels && got.status !== 'waitlist') await as(p, 'select cancel_booking($1)', [got.id])
+  }))
+  const total = performance.now() - t0
+  await db.query('select sweep()')
+  watching = false; await watch
+  const twice = (await db.query(`select count(*)::int n from (select roll_no from bookings where event_id = $1 and status in ('held','review','confirmed','waitlist') group by 1 having count(*) > 1) x`, [name])).rows[0].n
+  assert.deepEqual(errors, []); assert.ok(peak <= 0, `overbooked by ${peak}`); assert.equal(twice, 0)
+  for (const [i, s] of slots.entries()) {
+    assert.equal(await taken(s), caps[i], 'every seat is filled, none extra')
+    // nobody on the waitlist was there before someone who got a seat (cancellations aside)
+    const jumped = (await db.query(`select count(*)::int n from bookings w where w.slot_id = $1 and w.status = 'waitlist' and w.seq < (select max(seq) from bookings where slot_id = $1 and status in ('held','confirmed'))`, [s])).rows[0].n
+    assert.equal(jumped, 0, 'waitlist order kept')
+  }
+  console.log(`${name}: ${students} students, ${ms.length} taps, ${connections} connections, ${caps.join('+')} seats -> ${(total / 1000).toFixed(1)}s total, typical ${pct(ms, 0.5)}ms, slowest ${pct(ms, 1)}ms, 0 overbooked, 0 double, 0 errors`)
+}
+
+let failed = false
+try {
+  await server.initialise(); await server.start()
+  db = new pg.Client(conn); await db.connect(); pool = new pg.Pool({ ...conn, max: 5 })
+  await db.query(STUB)
+  const mig = join(import.meta.dirname, '..', 'migrations')
+  for (const f of readdirSync(mig).filter((x) => !x.includes('cloud')).sort()) await db.query(readFileSync(join(mig, f), 'utf8'))
+  await rules()
+  await rush('laser-free', { students: 1000, connections: 10, caps: [40, 40, 40], price: 0, cancels: 1 })
+  await rush('laser-paid', { students: 1000, connections: 10, caps: [40, 40, 40], price: 200, cancels: 2 })
+  await rush('one-slot', { students: 1000, connections: 60, caps: [50], price: 0, cancels: 3 })
+} catch (e) { failed = true; console.error(e) } finally {
+  await pool?.end().catch(() => {}); await db?.end().catch(() => {}); await server.stop().catch(() => {})
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+}
+process.exit(failed ? 1 : 0)
