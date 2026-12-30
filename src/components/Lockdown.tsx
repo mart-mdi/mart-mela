@@ -54,7 +54,7 @@ export function Countdown({ t }: { t: ReturnType<typeof useCountdown> }) {
   )
 }
 
-const TAPE = ['Police line', 'Do not cross', 'MART Mela', 'Lockdown 17.01.27']
+const TAPE = ['Police line', 'Do not cross', 'MART Mela', 'Lockdown 16.01.27']
 
 /**
  * Police tape, printed like the real roll: words in fixed panels, not a ticker. The layers on
