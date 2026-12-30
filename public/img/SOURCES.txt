@@ -8,5 +8,12 @@ food 28074076
 shadow 36534846
 retro 13038203
 crowd 4218027
+arcade 25798272
+perfume 8450107
+unicycle 33532796
+gorilla 38138317
+panda 36701072
+sumo 31344761
+mouse 18294173
 hockey: poster of the air hockey clip used earlier (see git history of ../video/SOURCES.txt)
 mela-*.jpg  MART Mela 3.0, January 2026. MART's own photos, from the MART Mela 4.0 sponsorship deck

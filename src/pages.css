@@ -289,6 +289,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .page .card--lead h3 { font-size: clamp(5rem, 8vw, 7.4rem); line-height: 0.82; }
 .page .card--wide h3 { font-size: clamp(2.9rem, 4vw, 3.8rem); }
 .page .card p { margin-top: 0.4rem; font-size: 1.05rem; line-height: 1.28; font-weight: 600; }
+@media (max-width: 759px) { .card--mouse .card__pic { height: 72%; object-position: 50% 12%; mask-image: linear-gradient(#000 55%, #0000); } .page .card--mouse h3 { font-size: 1.5rem; } }
 .card .heat { display: flex; gap: 1px; }
 .heat svg { display: block; width: 1.05rem; fill: #07050c66; stroke: #fff6ecb0; stroke-width: 1.6; }
 .heat .is-hot svg { fill: var(--tape); stroke: var(--tape); }
