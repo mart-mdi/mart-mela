@@ -31,6 +31,20 @@ const FAQ: [string, string][] = [
   ['We are a brand. How do we get involved?', 'The Sponsors tab has the details and how to reach us.'],
 ]
 
+/** Sticky posters let go by height, so a taller one would slide away before the last one lands. Same height, same moment. */
+function evenOut(ul: HTMLUListElement | null) {
+  if (!ul) return
+  let width = 0
+  const fit = () => {
+    ul.style.removeProperty('--tallest')
+    ul.style.setProperty('--tallest', `${Math.max(...[...ul.children].map((li) => (li as HTMLElement).offsetHeight))}px`)
+  }
+  const ro = new ResizeObserver(() => { if (ul.offsetWidth !== width) { width = ul.offsetWidth; fit() } })
+  ro.observe(ul)
+  void document.fonts.ready.then(fit)
+  return () => ro.disconnect()
+}
+
 export function About() {
   return (
     <main id="main" tabIndex={-1} className="page">
@@ -55,7 +69,7 @@ export function About() {
         <p className="big">MART is MDI's Merchandising and Retailing Team: 41 students who run a real business between classes.</p>
         <img className="crew" src={`${base}img/mela-team.jpg`} alt="The MART team at last year's Mela" loading="lazy" />
         {/* each poster sticks, and the next one lands on top of it */}
-        <ul className="pile">{WORK.map(([t, d, who]) => <li key={t}><h3>{t}</h3><Mascot name={who} /><p>{d}</p></li>)}</ul>
+        <ul className="pile" ref={evenOut}>{WORK.map(([t, d, who]) => <li key={t}><h3>{t}</h3><Mascot name={who} /><p>{d}</p></li>)}</ul>
       </section>
 
       <section className="cause">

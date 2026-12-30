@@ -178,16 +178,16 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 /* ---- About ---- */
 .page .lede { display: grid; gap: 1.4rem; }
 .page .shout { max-width: 24ch; font: 900 clamp(2.1rem, 5.6vw, 4.6rem)/0.98 var(--display); text-transform: uppercase; text-wrap: balance; }
-.pile { margin: 2rem 0 0; padding: 0; list-style: none; }
+.pile { display: flow-root; margin: 2rem 0 0; padding: 0; list-style: none; } /* flow-root keeps the last gap inside, so the pile lets go all at once */
 .pile li {
-  position: sticky; top: calc(var(--nav-h) + 9svh); min-height: 58svh; margin-bottom: 9svh; padding: clamp(1.4rem, 4vw, 3rem);
+  position: sticky; top: calc(var(--nav-h) + 9svh); min-height: max(58svh, var(--tallest, 0px)); margin-bottom: 9svh; padding: clamp(1.4rem, 4vw, 3rem);
   display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; color: var(--ink);
   background: var(--tape); box-shadow: 0 -18px 40px -10px #000a; rotate: -1.6deg;
 }
 .pile li:nth-child(2) { background: #ff6a88; rotate: 1.8deg; }
 .pile li:nth-child(3) { background: var(--sea); rotate: -1deg; }
 .pile li:nth-child(4) { background: #ff8a3d; rotate: 2.2deg; }
-.pile li:nth-child(5) { background: var(--chalk); rotate: -2deg; margin-bottom: 0; }
+.pile li:nth-child(5) { background: var(--chalk); rotate: -2deg; }
 .page .pile h3 { max-width: 9ch; font-size: clamp(3.6rem, 13vw, 9rem); line-height: 0.84; }
 /* the characters on the posters: transform and opacity only, paused off screen */
 .mascot { position: absolute; right: clamp(1.5rem, 7vw, 8rem); top: 50%; width: min(34vw, 46svh); translate: 0 -50%; overflow: visible; }
@@ -221,9 +221,9 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .pile p { max-width: 40ch; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.35; font-weight: 600; }
 /* phones: only as tall as what is on it, with the character beside the title */
 @media (max-width: 760px) {
-  .pile li { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 0.8rem; padding: 1.5rem 1.3rem 1.6rem; }
-  .page .pile h3 { font-size: clamp(2.7rem, 13vw, 4.4rem); }
-  .pile .mascot { width: min(32vw, 150px); }
+  .pile li { min-height: var(--tallest, 0px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1rem 0.8rem; padding: 1.5rem 1.3rem 1.6rem; }
+  .page .pile h3 { font-size: clamp(2.3rem, 11.6vw, 4.2rem); }
+  .pile .mascot { width: min(30vw, 150px); }
   .pile p { grid-column: 1 / -1; font-size: 1.15rem; }
 }
 .page .cause { position: relative; isolation: isolate; overflow: hidden; margin-top: clamp(4rem, 9vw, 7rem); min-height: 80svh; padding-block: 9rem 3rem; display: grid; align-content: end; gap: 1.1rem; }
