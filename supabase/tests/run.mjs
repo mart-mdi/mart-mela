@@ -124,6 +124,18 @@ async function rules() {
   const busy = await pool.connect(); await busy.query('begin'); await busy.query('select 1 from slots where id = $1 for update', [q2])
   await db.query(`set lock_timeout = '500ms'`); await db.query('select sweep()'); await db.query('reset lock_timeout')
   await busy.query('commit'); busy.release()
+  // my passes: one MART added for my email is mine; one for my roll number alone is not
+  const m1 = person('M1'); await enrol([m1])
+  const [gift, gift2] = await event('gift', 0, [5, 5])
+  const given = await as(admin, 'select admin_add($1, $2, $3, $4, $5)', [gift, 'M One', 'RM1', '', ' SM1@mdi.ac.in'])
+  const mine = (await as(m1, 'select my_state()')).bookings; assert.equal(mine.length, 1); assert.equal(mine[0].by_mart, true)
+  assert.equal((await claim(m1, gift2)).id, given.id, 'no second seat on top of the one MART gave')
+  assert.equal((await as(r1, 'select my_state()')).bookings.some((b) => b.event === 'hand'), false)
+  await refuse(as(m1, 'select cancel_booking($1)', [given.id]), /no_booking/)
+  await as(admin, 'select admin_decide($1, $2)', [given.id, 'cancelled'])
+  assert.equal((await as(m1, 'select my_state()')).bookings[0].status, 'cancelled', 'told that MART cancelled it')
+  const own = await claim(m1, gift); assert.equal(own.status, 'confirmed'); await as(m1, 'select cancel_booking($1)', [own.id])
+  assert.equal((await as(m1, 'select my_state()')).bookings.some((b) => b.id === own.id), false, 'my own cancellation needs no notice')
   // desk team: crew run the day, leads run the money and the list
   const crew = person('C1', 'crew@mdi.ac.in'); await enrol([crew])
   await refuse(as(crew, 'select admin_state()'), /not_admin/)

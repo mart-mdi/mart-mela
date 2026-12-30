@@ -1,0 +1,48 @@
+/* My passes: Mela tickets, read at a glance and shown at a door. */
+.flip { display: grid; grid-template-columns: 1fr 1fr; max-width: 30rem; margin-bottom: 0.9rem; border: 2px solid var(--tape); border-radius: 6px; overflow: hidden; }
+.flip a { min-height: 50px; display: grid; place-items: center; color: var(--tape); font: 600 1.15rem/1 var(--cond); text-decoration: none; }
+.flip a[aria-current] { background: var(--tape); color: var(--ink); }
+.flip a:focus-visible { outline: 3px solid var(--sea); outline-offset: -5px; }
+
+.mine { display: grid; gap: 1.5rem; max-width: 44rem; }
+.page.desk .mine h2 { font-size: clamp(1.7rem, 7vw, 2.3rem); }
+.due { display: grid; gap: 0.9rem; justify-items: start; padding: 1.1rem; border: 2px solid var(--tape); border-radius: 6px; background: #1c1526; }
+/* paying on the phone you hold: the app button first, the code for another phone after */
+@media (max-width: 700px) { .due .pass > div { order: -1; } }
+.wait { display: grid; gap: 0.4rem; justify-items: start; padding-top: 1.1rem; border-top: 1px solid #ffffff2e; }
+.wait--over { color: var(--chalk-dim); }
+
+.tix { margin: 0; padding: 0; display: grid; gap: 1rem; list-style: none; }
+.tkt { position: relative; width: 100%; min-height: 112px; padding: 0; display: grid; grid-template-columns: 1fr 104px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; filter: drop-shadow(0 12px 10px #0009); transition: transform 0.14s var(--ease-out); }
+.tkt:active { transform: scale(0.98); }
+.tkt:focus-visible { outline: 3px solid var(--sea); outline-offset: 4px; }
+/* the notches where a ticket tears: cut out of both halves, so the page shows through */
+.tkt__main, .tkt__stub { display: grid; align-content: center; background: linear-gradient(180deg, #ffe873, #ffd21f 30% 80%, #ecbd00); }
+.tkt__main { gap: 0.25rem; padding: 0.9rem 1rem; border-radius: 6px 0 0 6px; mask: radial-gradient(circle 9px at 100% 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 100% 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.tkt__main strong { font: 900 clamp(1.7rem, 7.5vw, 2.4rem)/0.95 var(--display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
+.tkt__main span { font: 600 1.15rem/1.2 var(--body); }
+.tkt__stub { justify-items: center; gap: 0.3rem; border-left: 2px dashed #15110a80; border-radius: 0 6px 6px 0; font: 600 1rem/1 var(--body); mask: radial-gradient(circle 9px at 0 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 9px at 0 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+.tkt__stub .qr { width: 62px; border-radius: 3px; }
+.tkt em { position: absolute; top: -9px; left: 12px; padding: 0.25rem 0.6rem; border-radius: 3px; background: var(--stamp); color: #fff; font: 700 0.95rem/1 var(--body); rotate: -3deg; }
+.tkt--used { filter: none; }
+.tkt--used :is(.tkt__main, .tkt__stub) { background: #4a4152; color: var(--chalk); }
+.tkt--used .tkt__stub { font: 900 1.7rem/1 var(--display); text-transform: uppercase; color: #ff9aa6; }
+
+/* the pass at the door: white around the code, as big as the phone allows */
+.show { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--ink); color: var(--chalk); overflow: hidden; }
+.show[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+.show__strip { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.show__pass { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow-y: auto; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding-bottom: 0.6rem; text-align: center; }
+.show__pass > header { width: 100%; padding: max(1rem, env(safe-area-inset-top)) 1rem 1rem; background: linear-gradient(180deg, #ffe873, #ffd21f 30% 80%, #ecbd00); color: var(--ink); }
+.page.desk .show h2 { margin: 0; font: 900 clamp(2.2rem, 11vw, 4rem)/0.92 var(--display); text-transform: uppercase; text-wrap: balance; }
+.page.desk .show p { max-width: none; margin: 0; font: 600 1.1rem/1.35 var(--body); }
+.page.desk .show header p { font-size: 1.5rem; }
+.show__qr { position: relative; margin-top: 0.6rem; }
+.show__qr .qr { display: block; width: min(80vw, 46dvh, 420px); }
+.show__qr strong { position: absolute; inset: 0; margin: auto; height: max-content; padding: 0.3rem 0; background: #a3142a; color: #fff; font: 900 3.4rem/1 var(--display); text-transform: uppercase; rotate: -8deg; }
+.show__pass--used .qr { opacity: 0.25; }
+.page.desk .show .show__code { font: 900 clamp(2.4rem, 12vw, 3.4rem)/1 var(--display); letter-spacing: 0.08em; color: var(--tape); }
+.page.desk .show .show__n { color: var(--chalk-dim); }
+.show__close { margin: 0.4rem 1rem max(1rem, env(safe-area-inset-bottom)); }
+.page.desk .show [role=alert] { padding: 0 1rem; color: #ff9aa6; text-align: center; }
+.show::backdrop { background: var(--ink); }

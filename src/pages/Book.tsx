@@ -1,20 +1,23 @@
-import qrcode from 'qrcode-generator'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { rpc, uploadShot, when, type Booking, type MelaEvent, type State } from '../booking/api'
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { rpc, when, type Booking, type MelaEvent, type State } from '../booking/api'
 import { Gate } from '../booking/Gate'
+import { mmss, Passes, SavedPasses, statusNow } from '../booking/Passes'
+import { keep, keepPage } from '../booking/saved'
+import '../passes.css'
 
 export default function Book() {
-  return <Gate title="Book your slots">{(s, _email, reload) => <Inside s={s} reload={reload} />}</Gate>
+  return <Gate title="Your Mela" saved={(trying, retry) => <SavedPasses trying={trying} retry={retry} />}>{(s, email, reload) => <Inside s={s} email={email} reload={reload} />}</Gate>
 }
 
 const LIVE = ['held', 'review', 'confirmed', 'waitlist']
-const mmss = (ms: number) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` }
+const SHORT: Record<string, string> = { held: 'Seat held, waiting for your payment', review: 'MART is checking your payment', confirmed: 'You are in', waitlist: 'On the waitlist' }
+const asked = () => new URLSearchParams(location.hash.split('?')[1]).get('v')
 
-function Inside({ s, reload }: { s: State; reload: () => Promise<void> }) {
+function Inside({ s, email, reload }: { s: State; email: string; reload: () => Promise<void> }) {
   // the server's clock decides when booking opens, not the phone's
   const skew = useMemo(() => Date.parse(s.now) - Date.now(), [s.now])
   const [now, setNow] = useState(() => Date.now() + skew)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(false), [view, setView] = useState(asked)
   useEffect(() => { const t = setInterval(() => setNow(Date.now() + skew), 1000); return () => clearInterval(t) }, [skew])
 
   // Only people waiting on something ask again, once a minute at random offsets, never everyone together.
@@ -26,20 +29,35 @@ function Inside({ s, reload }: { s: State; reload: () => Promise<void> }) {
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', again) }
   }, [waiting, reload])
 
+  useEffect(() => {
+    const on = () => { if (location.hash.startsWith('#/book')) { setView(asked()); window.scrollTo(0, 0) } }
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  const ready = s.bookings.filter((b) => b.status === 'confirmed').length, has = ready > 0
+  useEffect(() => keep(s, email), [s, email])
+  useEffect(() => { if (has) void keepPage() }, [has])
+  const toPasses = useCallback(() => { location.hash = '#/book?v=passes' }, [])
+
   if (!s.profile || editing) return <Profile s={s} done={async () => { await reload(); setEditing(false) }} />
+  const live = s.bookings.filter((b) => LIVE.includes(statusNow(b, now)))
+  const passes = view === 'passes' || (view !== 'events' && s.bookings.length > 0) // passes come first once there is anything to show
   return (
     <>
       <section className="who">
-        <p>Booking as <strong>{s.profile.name}</strong>, {s.profile.roll} <button className="link" onClick={() => setEditing(true)}>Edit</button></p>
+        <nav className="flip" aria-label="Your Mela">
+          <a href="#/book?v=passes" aria-current={passes ? 'page' : undefined}>My passes{ready > 0 && ` (${ready})`}</a>
+          <a href="#/book?v=events" aria-current={passes ? undefined : 'page'}>{live.length ? 'Book more' : 'Book'}</a>
+        </nav>
+        {!passes && <p>Booking as <strong>{s.profile.name}</strong>, {s.profile.roll} <button className="link" onClick={() => setEditing(true)}>Edit</button></p>}
         {s.admin && <p><a className="link" href="#/desk">Open the MART desk</a></p>}
       </section>
-      <section className="events">
-        {s.events.map((e) => {
-          const mine = s.bookings.filter((b) => b.event === e.id)
-          return <Event key={e.id} e={e} b={mine.find((b) => LIVE.includes(b.status)) ?? mine[0]} s={s} now={now} reload={reload} />
-        })}
-        {!s.events.length && <p>No events are set up yet.</p>}
-      </section>
+      {passes ? <section><Passes s={s} now={now} reload={reload} />{!live.length && <p><a className="btn" href="#/book?v=events">Pick an event</a></p>}</section> : (
+        <section className="events">
+          {s.events.map((e) => <Event key={e.id} e={e} b={s.bookings.find((b) => b.event === e.id && LIVE.includes(statusNow(b, now)))} now={now} reload={reload} booked={toPasses} />)}
+          {!s.events.length && <p>No events are set up yet.</p>}
+        </section>
+      )}
     </>
   )
 }
@@ -70,15 +88,14 @@ function Profile({ s, done }: { s: State; done: () => Promise<void> }) {
   )
 }
 
-function Event({ e, b, s, now, reload }: { e: MelaEvent; b?: Booking; s: State; now: number; reload: () => Promise<void> }) {
+function Event({ e, b, now, reload, booked }: { e: MelaEvent; b?: Booking; now: number; reload: () => Promise<void>; booked: () => void }) {
   const [busy, setBusy] = useState(0), [err, setErr] = useState('')
-  const live = b && LIVE.includes(b.status) && !(b.status === 'held' && Date.parse(b.hold_until!) <= now)
   const opens = e.opens_at ? Date.parse(e.opens_at) : Infinity
   const open = now >= opens && !(e.closes_at && now >= Date.parse(e.closes_at))
 
   async function run(id: number, job: () => Promise<unknown>) {
     setBusy(id); setErr('')
-    try { await job(); await reload() } catch (x) { setErr((x as Error).message) } finally { setBusy(0) }
+    try { await job(); await reload(); booked() } catch (x) { setErr((x as Error).message) } finally { setBusy(0) }
   }
 
   return (
@@ -86,10 +103,8 @@ function Event({ e, b, s, now, reload }: { e: MelaEvent; b?: Booking; s: State; 
       <h2>{e.name}</h2>
       <p className="ev__price">{e.price ? `₹${e.price}` : 'Free'}</p>
       <div className="ev__body">
-        {live ? <Mine b={b} e={e} s={s} now={now} busy={!!busy} run={(job) => run(-1, job)} /> : (
+        {b ? <p className="big">{e.slots.find((t) => t.id === b.slot)?.label}: {SHORT[b.status]}. <a className="link" href="#/book?v=passes">Open in My passes</a></p> : (
           <>
-            {b?.status === 'rejected' && <p className="note">MART could not match your last payment, so that seat was released. If you did pay, show MART your payment.</p>}
-            {(b?.status === 'expired' || b?.status === 'held') && <p className="note">Your time to pay ran out, so that seat was released.</p>}
             {open ? (
               <>
                 <p>Tap a slot to take a seat.{e.price > 0 && ' You then get a few minutes to pay.'}</p>
@@ -109,71 +124,4 @@ function Event({ e, b, s, now, reload }: { e: MelaEvent; b?: Booking; s: State; 
       </div>
     </article>
   )
-}
-
-function Mine({ b, e, s, now, busy, run }: { b: Booking; e: MelaEvent; s: State; now: number; busy: boolean; run: (job: () => Promise<unknown>) => Promise<void> }) {
-  const slot = e.slots.find((t) => t.id === b.slot)?.label
-  const [sure, setSure] = useState(false)
-  const quit = (label: string) => sure
-    ? <p className="row"><button className="btn btn--ghost" disabled={busy} onClick={() => void run(() => rpc('cancel_booking', { p_booking: b.id }))}>Yes, {label.toLowerCase()}</button><button className="link" onClick={() => setSure(false)}>Keep it</button></p>
-    : <p><button className="link" onClick={() => setSure(true)}>{label}</button></p>
-
-  if (b.status === 'waitlist') return (
-    <><p className="big">{slot}: you are on the waitlist, {b.ahead ? `with ${b.ahead} ahead of you` : 'next in line'}.</p>
-      <p>If a seat opens, it becomes yours automatically. Check back here.</p>{quit('Leave the waitlist')}</>
-  )
-  if (b.status === 'review') return <p className="big">{slot}: seat kept. MART is checking your payment, and your pass appears here after that.</p>
-  if (b.status === 'held') return (
-    <><p className="big">{slot} is yours. Pay ₹{b.amount} within <strong className="tick">{mmssLong(Date.parse(b.hold_until!) - now)}</strong>.</p>
-      <Pay b={b} s={s} busy={busy} run={run} />{quit('Give up this seat')}</>
-  )
-  return (
-    <div className="pass">
-      <Qr text={`${location.origin}${location.pathname}#/desk?c=${b.code}`} label={`Pass code ${b.code}`} />
-      <div>
-        <p className="big">{slot}: you are in.</p>
-        <p className="pass__code">{b.code}</p>
-        <p>{b.checked_in ? 'Used at the event.' : 'Show this at the event.'}</p>
-        {!b.checked_in && b.amount === 0 && quit('Cancel my seat')}
-      </div>
-    </div>
-  )
-}
-const mmssLong = (ms: number) => (ms > 3_600_000 ? `${Math.floor(ms / 3_600_000)}h ${Math.floor((ms % 3_600_000) / 60_000)}m` : mmss(ms))
-
-function Pay({ b, s, busy, run }: { b: Booking; s: State; busy: boolean; run: (job: () => Promise<unknown>) => Promise<void> }) {
-  const link = s.upi.id && `upi://pay?${new URLSearchParams({ pa: s.upi.id, pn: s.upi.name ?? 'MART MDI', am: String(b.amount), cu: 'INR', tn: `Mela ${b.code}` }).toString().replace(/\+/g, '%20')}`
-  return (
-    <>
-      {link ? (
-        <div className="pass">
-          <Qr text={link} label="UPI payment QR code" />
-          <div><p><a className="btn" href={link}>Pay in a UPI app</a></p><p>Or scan the code from another phone. Pays {s.upi.name}, {s.upi.id}.</p></div>
-        </div>
-      ) : <p className="note">MART's UPI ID is not set yet. For the demo, enter any 12 digits and any picture.</p>}
-      <form className="form" onSubmit={(ev) => {
-        ev.preventDefault()
-        const f = new FormData(ev.currentTarget)
-        void run(async () => {
-          const utr = String(f.get('utr')).replace(/\D/g, '')
-          if (utr.length !== 12) throw new Error('The UPI reference is 12 digits. Find it in your payment app.') // before uploading anything
-          await rpc('submit_payment', { p_booking: b.id, p_utr: utr, p_screenshot: await uploadShot(f.get('shot') as File) })
-        })
-      }}>
-        <label>UPI reference (12 digits)<input name="utr" inputMode="numeric" autoComplete="off" required /></label>
-        <label>Payment screenshot<input name="shot" type="file" accept="image/*" required /></label>
-        <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'I have paid'}</button>
-      </form>
-    </>
-  )
-}
-
-function Qr({ text, label }: { text: string; label: string }) {
-  const { d, n } = useMemo(() => {
-    const q = qrcode(0, 'M'); q.addData(text); q.make()
-    const n = q.getModuleCount(); let d = ''
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`
-    return { d, n }
-  }, [text])
-  return <svg className="qr" viewBox={`-3 -3 ${n + 6} ${n + 6}`} role="img" aria-label={label} shapeRendering="crispEdges"><path fill="#fff" d={`M-3-3h${n + 6}v${n + 6}h-${n + 6}z`} /><path fill="#000" d={d} /></svg>
 }

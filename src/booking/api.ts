@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 export type Status = 'held' | 'review' | 'confirmed' | 'waitlist' | 'cancelled' | 'expired' | 'rejected'
-export interface Booking { id: string; event: string; slot: number; status: Status; hold_until: string | null; amount: number; code: string; checked_in: boolean; ahead: number | null }
+export interface Booking { id: string; event: string; slot: number; status: Status; hold_until: string | null; amount: number; code: string; checked_in: boolean; by_mart: boolean; ahead: number | null }
 export interface Slot { id: number; label: string; left: number }
 export interface MelaEvent { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: Slot[] }
 export interface State {
@@ -88,7 +88,8 @@ const localUser = () => localStorage.getItem('mela-demo-user')
 
 export async function whoAmI(): Promise<string | null> {
   if (LOCAL) return localUser()
-  const { data } = await sb!.auth.getSession()
+  const { data, error } = await sb!.auth.getSession()
+  if (error && !data.session) throw refusal('') // no network to renew the sign-in: that is not "signed out"
   return data.session?.user.email ?? null
 }
 export async function signInLocal(email: string) { localStorage.setItem('mela-demo-user', email) }

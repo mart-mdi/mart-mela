@@ -59,7 +59,7 @@ function AddByHand({ d, run, busy }: Pick<P, 'd' | 'run' | 'busy'>) {
   async function add(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     const form = ev.currentTarget, f = new FormData(form)
-    if (await run('admin_add', { p_slot: Number(f.get('slot')), p_name: f.get('name'), p_roll: f.get('roll'), p_phone: f.get('phone') })) form.reset()
+    if (await run('admin_add', { p_slot: Number(f.get('slot')), p_name: f.get('name'), p_roll: f.get('roll'), p_phone: f.get('phone'), p_email: f.get('email') })) form.reset()
   }
   return (
     <>
@@ -69,6 +69,7 @@ function AddByHand({ d, run, busy }: Pick<P, 'd' | 'run' | 'busy'>) {
         <label>Name<input name="name" required /></label>
         <label>Roll number<input name="roll" required maxLength={20} /></label>
         <label>Mobile number<input name="phone" type="tel" /></label>
+        <label>MDI email<input name="email" type="email" /><small>With this, the pass shows on their phone when they sign in.</small></label>
         <button className="btn" disabled={busy}>Add to slot</button>
       </form>
     </>

@@ -49,7 +49,7 @@ Five hash-routed tabs in `src/Site.tsx`: one bar at the bottom of every screen, 
 - Events is an evidence wall: prints and paper posters taped up crooked, with zone tabs printed on a sticky strip of tape. Only clips of about 1 MB or less play on cards.
 - About stacks loud paper posters with `position: sticky`. Each poster has its own small ink character (`Mascot.tsx`: blinking eyes, pink cheeks) that moves only while on screen. Sponsors prints a typed brand name on the tape and on an event. Real Mela 3.0 photos are tacked up as prints. Packages are tickets, biggest first.
 - Paper colours: tape yellow, #ff6a88, sea, #ff8a3d, chalk, always with ink text. Tilt stays under 3 degrees so text reads.
-- Booking (`#/book`) is tickets and stubs in the same colours, with no video or WebGL, because it carries the registration rush.
+- Booking (`#/book`) is tickets and stubs in the same colours, with no video or WebGL, because it carries the registration rush. Once a student has a booking it opens on My passes (`src/passes.css`): unpaid seats first, then yellow torn-stub tickets, then what is waiting or over. A pass opens full screen, QR on white, and works without internet.
 - The MART desk (`#/desk`, `src/desk.css`) is its own app: no fest tab bar, its own bar (Today, People, Scan, Payments, Jobs) and a More page. Calm on purpose. Barlow for everything but the page name and the scan verdict; yellow means "tap" or "you are here", green "in", red "stop".
 - Register is a stall with its shutter down. Swap `src/pages/Register.tsx` when registration opens.
 - Photos in `public/img` are stock placeholders; replace under the same names.

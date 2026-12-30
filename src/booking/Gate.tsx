@@ -2,11 +2,12 @@ import { Tape } from '../components/Lockdown'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { isLocal, rpc, signInGoogle, signInLocal, signOut, whoAmI, type State } from './api'
 import { renderGoogleButton } from './google'
+import { forget, kept } from './saved'
 
 type Seen = { step: 'loading' } | { step: 'out' } | { step: 'error'; text: string } | { step: 'refused'; email: string } | { step: 'in'; email: string; state: State }
 
 /** Sign-in, and the wall behind it: shows its children only to accounts the database lets in. */
-export function Gate({ title, bare, children }: { title: string; bare?: boolean; children: (s: State, email: string, reload: () => Promise<void>, leave: () => Promise<void>) => ReactNode }) {
+export function Gate({ title, bare, saved, children }: { title: string; bare?: boolean; saved?: (trying: boolean, retry: () => void) => ReactNode; children: (s: State, email: string, reload: () => Promise<void>, leave: () => Promise<void>) => ReactNode }) {
   const [seen, setSeen] = useState<Seen>({ step: 'loading' })
   const reload = useCallback(async () => {
     try {
@@ -21,9 +22,11 @@ export function Gate({ title, bare, children }: { title: string; bare?: boolean;
   }, [])
   useEffect(() => { void reload() }, [reload])
 
-  const leave = async () => { await signOut(); await reload() }
+  const leave = async () => { await signOut(); forget(); await reload() }
   const wall = (h: string, body: ReactNode) => <main id="main" tabIndex={-1} className="page desk"><section className="wall"><h1>{h}</h1>{body}{bare && <p><a className="link" href="#/">Back to the main site</a></p>}</section></main>
 
+  // passes kept on this phone show at once, and stay if the network never answers
+  if (saved && kept() && (seen.step === 'loading' || seen.step === 'error')) return saved(seen.step === 'loading', () => { setSeen({ step: 'loading' }); void reload() })
   if (seen.step === 'loading') return wall(title, <p role="status">Loading…</p>)
   if (seen.step === 'error') return wall(title, <><p role="alert">{seen.text}</p><p><button className="btn" onClick={() => void reload()}>Try again</button></p></>)
   if (seen.step === 'out') return wall(title, <><p>Use your MDI Google account. You only do this once on this phone.</p><SignIn done={reload} /></>)
