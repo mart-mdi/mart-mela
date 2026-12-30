@@ -6,7 +6,7 @@ import { renderGoogleButton } from './google'
 type Seen = { step: 'loading' } | { step: 'out' } | { step: 'error'; text: string } | { step: 'refused'; email: string } | { step: 'in'; email: string; state: State }
 
 /** Sign-in, and the wall behind it: shows its children only to accounts the database lets in. */
-export function Gate({ title, children }: { title: string; children: (s: State, email: string, reload: () => Promise<void>) => ReactNode }) {
+export function Gate({ title, bare, children }: { title: string; bare?: boolean; children: (s: State, email: string, reload: () => Promise<void>, leave: () => Promise<void>) => ReactNode }) {
   const [seen, setSeen] = useState<Seen>({ step: 'loading' })
   const reload = useCallback(async () => {
     try {
@@ -22,12 +22,13 @@ export function Gate({ title, children }: { title: string; children: (s: State, 
   useEffect(() => { void reload() }, [reload])
 
   const leave = async () => { await signOut(); await reload() }
-  const wall = (h: string, body: ReactNode) => <main id="main" tabIndex={-1} className="page desk"><section className="wall"><h1>{h}</h1>{body}</section></main>
+  const wall = (h: string, body: ReactNode) => <main id="main" tabIndex={-1} className="page desk"><section className="wall"><h1>{h}</h1>{body}{bare && <p><a className="link" href="#/">Back to the main site</a></p>}</section></main>
 
   if (seen.step === 'loading') return wall(title, <p role="status">Loading…</p>)
   if (seen.step === 'error') return wall(title, <><p role="alert">{seen.text}</p><p><button className="btn" onClick={() => void reload()}>Try again</button></p></>)
   if (seen.step === 'out') return wall(title, <><p>Use your MDI Google account. You only do this once on this phone.</p><SignIn done={reload} /></>)
   if (seen.step === 'refused') return wall('Not open yet', <><p>Booking is being tested by the MART team. {seen.email} is not on the tester list.</p><p><button className="btn" onClick={() => void leave()}>Use another account</button></p></>)
+  if (bare) return children(seen.state, seen.email, reload, leave) // brings its own frame
   return (
     <main id="main" tabIndex={-1} className="page desk">
       <Tape className="tape--desk" />
@@ -36,7 +37,7 @@ export function Gate({ title, children }: { title: string; children: (s: State, 
         <p>{seen.email} <button className="link" onClick={() => void leave()}>Sign out</button></p>
         {seen.state.demo && <p className="note">Demo for the MART team. Bookings here are tests, so do not send real money.</p>}
       </header>
-      {children(seen.state, seen.email, reload)}
+      {children(seen.state, seen.email, reload, leave)}
     </main>
   )
 }

@@ -407,9 +407,6 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .form .check { flex: 0 0 auto; display: flex; align-items: center; min-height: 48px; }
 .check input { width: 20px; height: 20px; accent-color: var(--tape); }
 
-.views { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
-.views button { min-height: 44px; padding: 0 0.9rem; border: 1.5px solid #fff6ec70; border-radius: 4px; background: none; color: var(--chalk); font: 600 1rem/1 var(--body); cursor: pointer; }
-.views button[aria-pressed=true] { background: var(--tape); border-color: var(--tape); color: var(--ink); }
 .rows { margin: 1rem 0 2rem; padding: 0; list-style: none; }
 .rows > li { padding: 0.9rem 0; border-top: 1px solid #ffffff2e; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem 1.4rem; }
 .proof { width: min(320px, 80vw); border-radius: 4px; }
@@ -428,5 +425,3 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .page .card--full h3 { font-size: clamp(3.2rem, 9vw, 6.5rem); }
 
 @media (prefers-reduced-motion: reduce) { .mascot * { animation: none !important; } }
-
-.desk .form + h2 { margin-top: 2.6rem; }

@@ -1,0 +1,2 @@
+{ "name": "Mela desk", "short_name": "Mela desk", "start_url": "./#/desk", "scope": "./", "display": "minimal-ui", "background_color": "#0d0a12", "theme_color": "#0d0a12",
+  "icons": [{ "src": "./desk-icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }] }

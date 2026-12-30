@@ -71,11 +71,12 @@ export default function Site() {
 
   return (
     <>
-      <nav className="tabs" aria-label="Main">
+      {/* the desk is its own app, with its own bar */}
+      {tab.to !== '#/desk' && <nav className="tabs" aria-label="Main">
         <a className="tabs__logo" href="#/" tabIndex={-1} aria-hidden="true">MART Mela</a>
         <Marquee tabs={TABS} current={at < 0 ? TABS.length - 1 : at} />
         <p className="tabs__date" aria-hidden="true">Sat 16 Jan 2027</p>
-      </nav>
+      </nav>}
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
     </>
   )

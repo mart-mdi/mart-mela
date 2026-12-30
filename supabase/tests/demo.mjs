@@ -13,6 +13,16 @@ const pool = new pg.Pool({ ...conn, max: 10 })
 await db.query(readFileSync(join(import.meta.dirname, '..', 'demo-seed.sql'), 'utf8'))
 await db.query(`insert into admins values ('desk@mdi.ac.in', true), ('meera@mdi.ac.in', false); insert into testers values ('asha@mdi.ac.in'), ('ravi@mdi.ac.in'), ('meera@mdi.ac.in');
   update settings set upi_id = 'demo@upi', upi_name = 'MART demo'`)
+// made-up bookings, so the desk looks like a busy day
+await db.query(`
+  insert into bookings (event_id, slot_id, name, roll_no, phone, email, amount, status, hold_until, utr)
+  select s.event_id, s.id, (array['Asha','Kabir','Nisha','Rohan','Tara','Vikram','Meher','Arjun'])[1 + (n * 7 + s.id) % 8] || ' ' || (array['Rao','Mehta','Das','Iyer','Khan','Bose','Gill'])[1 + (n * 3 + s.id) % 7],
+    'DEMO' || s.id || '-' || n, '90000' || lpad((s.id * 100 + n)::text, 5, '0'), 'demo' || s.id || '-' || n || '@mdi.ac.in', e.price,
+    case when n > s.capacity then 'waitlist' when e.price > 0 and n % 6 = 0 then 'review' else 'confirmed' end, null,
+    case when e.price > 0 and n <= s.capacity then lpad((s.id * 1000 + n)::text, 12, '4') end
+  from (select 1) o, slots s join events e on e.id = s.event_id cross join generate_series(1, 26) n
+  where e.opens_at <= now() and n <= s.capacity * (1.35 - s.sort * 0.22)`)
+await db.query(`update bookings b set checked_in_at = now(), checked_in_by = 'meera@mdi.ac.in' from slots s where s.id = b.slot_id and s.sort = 1 and b.status = 'confirmed' and b.seq % 4 <> 0`)
 setInterval(() => db.query('select sweep()').catch(() => {}), 10_000)
 
 const uid = (email) => { const h = createHash('md5').update(email).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}` }
@@ -33,7 +43,7 @@ http(async (req, res) => {
     }
     const fn = path.slice(5), args = JSON.parse(body.toString() || '{}'), names = Object.keys(args)
     if (![fn, ...names].every((n) => /^[a-z_]+$/.test(n))) return send(400, '{}')
-    const out = await as(pool, who, `select ${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(', ')})`, Object.values(args))
+    const out = await as(pool, who, `select ${fn}(${names.map((n, i) => `${n} => $${i + 1}`).join(', ')})`, Object.values(args).map((v) => (Array.isArray(v) ? JSON.stringify(v) : v))) // pg would send a list as a Postgres array
     send(200, JSON.stringify(out ?? null))
   } catch (e) { send(400, JSON.stringify({ message: e.message })) }
 }).listen(5182, 'localhost')

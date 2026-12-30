@@ -50,6 +50,8 @@ const SAY: Record<string, string> = {
   bad_upi: 'Check the UPI ID. It looks like name@bank.',
   bad_payee: 'Enter the name people should see when they pay.',
   slots_event_id_label_key: 'This event already has a slot with that name.',
+  too_many_jobs: 'The list is full. Remove some finished jobs first.',
+  jobs_title_check: 'Say what needs doing in a few words.',
   cannot_change: 'That booking has already changed. Refresh and look again.',
   profiles_name_check: 'Enter your full name.',
   profiles_roll_no_check: 'Check the roll number.',
@@ -131,3 +133,10 @@ export async function shotUrl(path: string): Promise<string> {
 
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+
+export interface Job { id: number; title: string; place: string | null; owner: string | null; urgent: boolean; created_by: string | null; done_at: string | null; done_by: string | null }
+/** The desk's live numbers. Small, because every open desk asks for it twice a minute. */
+export interface Today {
+  now: string; open_to_all: boolean; people: number; received: number; claimed: number; jobs: Job[]
+  events: { id: string; name: string; price: number; opens_at: string | null; closes_at: string | null; slots: { id: number; label: string; capacity: number; taken: number; waiting: number; to_check: number; confirmed: number; here: number }[] }[]
+}
