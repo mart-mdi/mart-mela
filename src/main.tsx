@@ -6,10 +6,11 @@ import '@fontsource/barlow/400'
 import '@fontsource/barlow/600'
 import '@fontsource/barlow-condensed/600'
 import './styles.css'
-import App from './App.tsx'
+import './pages.css'
+import Site from './Site'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Site />
   </StrictMode>,
 )

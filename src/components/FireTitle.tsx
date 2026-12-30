@@ -21,6 +21,7 @@ uniform sampler2D uMask;
 uniform float uTime;
 uniform float uAspect;
 uniform float uIgnite;
+uniform float uTall; // canvas height in ems over the one-line title's: keeps flames the same size when the words stack
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -42,7 +43,7 @@ vec3 ramp(float h) {
 
 void main() {
   float t = uTime;
-  vec2 q = vec2(uv.x * uAspect, uv.y);
+  vec2 q = vec2(uv.x * uAspect, uv.y) * uTall;
 
   // the fire catches from the left and races across the word
   float ig = clamp(uIgnite * 1.9 - uv.x * 0.9, 0.0, 1.0);
@@ -56,8 +57,8 @@ void main() {
   // step further down weighing less, so flames taper with height; the sideways sway comes from
   // the body noise, so the samples smear into tongues instead of stacking up as ghost letters
   float heat = 0.0;
-  float dy = 0.034 * ig;
-  float sway = (n1 - 0.5) * 0.06;
+  float dy = 0.034 / uTall * ig;
+  float sway = (n1 - 0.5) * (uTall > 1.05 ? 0.15 : 0.06);
   for (int k = 1; k <= 12; k++) {
     float fk = float(k) - 0.8 * n2;
     heat += texture2D(uMask, uv - vec2(sway * fk * 0.3, fk * dy)).g * (1.0 - fk * 0.072);
@@ -65,10 +66,11 @@ void main() {
   heat *= 0.25;
   float tongues = smoothstep(0.26, 0.75, n2 + 0.4 * (n1 - 0.5));
   heat = heat * (0.3 + 1.25 * tongues) - 0.15 * (1.0 - n1);
-  heat = clamp(heat * ig, 0.0, 1.0);
+  // stacked words feed each other: cool them so the fire stays orange instead of burning out white
+  heat = clamp(heat * ig * (uTall > 1.05 ? 0.58 : 1.0), 0.0, 1.0);
 
   // smoke: far above the strokes, where the fire has burnt out, slow dark wisps rise
-  float far = texture2D(uMask, uv - vec2(sway * 4.0, 0.26 * ig)).g + texture2D(uMask, uv - vec2(-sway * 3.0, 0.36 * ig)).g;
+  float far = texture2D(uMask, uv - vec2(sway * 4.0, 0.26 / uTall * ig)).g + texture2D(uMask, uv - vec2(-sway * 3.0, 0.36 / uTall * ig)).g;
   float wisp = smoothstep(0.45, 0.8, fbm(q * vec2(3.0, 1.6) - vec2(t * 0.15, t * 0.55)));
   float smoke = clamp(far * 0.6 * wisp, 0.0, 1.0) * ig;
 
@@ -88,7 +90,7 @@ function canRun() {
   return !!c.getContext('webgl', { premultipliedAlpha: true })
 }
 
-export function FireTitle({ words }: { words: string[] }) {
+export function FireTitle({ words, lit = false }: { words: string[]; lit?: boolean }) {
   const titleRef = useRef<HTMLHeadingElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [gl, setGl] = useState<boolean | null>(null)
@@ -133,6 +135,7 @@ export function FireTitle({ words }: { words: string[] }) {
     const uTime = g.getUniformLocation(prog, 'uTime')
     const uAspect = g.getUniformLocation(prog, 'uAspect')
     const uIgnite = g.getUniformLocation(prog, 'uIgnite')
+    const uTall = g.getUniformLocation(prog, 'uTall')
     g.uniform1i(g.getUniformLocation(prog, 'uMask'), 0)
     g.enable(g.BLEND)
     g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA)
@@ -141,7 +144,8 @@ export function FireTitle({ words }: { words: string[] }) {
 
     // rasterise the title's own word boxes into the mask, so canvas letters sit exactly on the DOM ones
     const build = () => {
-      const dpr = 0.7
+      // phones have a small canvas, so they can afford full CSS resolution
+      const dpr = window.innerWidth < 760 ? 1 : 0.7
       const box = canvas.getBoundingClientRect()
       canvas.width = Math.round(box.width * dpr)
       canvas.height = Math.round(box.height * dpr)
@@ -177,11 +181,12 @@ export function FireTitle({ words }: { words: string[] }) {
       g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true)
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, mask)
       g.uniform1f(uAspect, canvas.width / canvas.height)
+      g.uniform1f(uTall, Math.max(1, canvas.height / size / 1.72) * (window.innerWidth < 760 ? 1.15 : 1))
     }
 
     let raf = 0
     let alive = true
-    const start = performance.now()
+    const start = performance.now() - (lit ? 3300 : 0)
     const frame = (now: number) => {
       const t = (now - start) / 1000
       g.uniform1f(uTime, t)
@@ -208,7 +213,7 @@ export function FireTitle({ words }: { words: string[] }) {
       cancelAnimationFrame(raf)
       ro.disconnect()
     }
-  }, [gl])
+  }, [gl, lit])
 
   const w = words.map((x, i) => <span key={i}><span className="w">{x}</span>{i < words.length - 1 ? ' ' : ''}</span>)
   return (

@@ -16,7 +16,7 @@ MDI Gurgaon students (and later invited guests), mostly on phones, opening a lin
 
 ## Product Purpose
 
-The one website for MART Mela, the fest run by MART (MDI's merch team) on Saturday 16 January 2027 at MDI Gurgaon. Phase 1 (now): a locked teaser with a countdown and the full lineup. Phase 2: open the site, add registration for capped events with a Postgres seat-claim function, waitlist, admin export.
+The one website for MART Mela, the fest run by MART (MDI's merch team) on Saturday 16 January 2027 at MDI Gurgaon. Phase 1 (now): five tabs (Home, About, Events, Sponsors, Register). Home is the lockdown screen and Register is locked; About, Events and Sponsors are open, because the site is also shown on sponsorship visits. Phones come first: nearly everyone opens it on one. Phase 2: open the site, add registration for capped events with a Postgres seat-claim function, waitlist, admin export.
 
 ## Positioning
 

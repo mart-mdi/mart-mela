@@ -30,7 +30,7 @@ export function Shooter() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const onDown = (e: PointerEvent) => {
-      if ((e.target as Element).closest('.tape')) return
+      if ((e.target as Element).closest('.tape, a, button')) return
       window.dispatchEvent(new CustomEvent('mela:shot', { detail: { x: e.clientX, y: e.clientY } }))
       const s: Splat = {
         id: ++uid,

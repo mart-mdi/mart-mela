@@ -34,7 +34,7 @@ const LAYERS: [string, number][] = [
   ['.bulbs', -8],
   ['.tape--back', 6],
   ['.hero', 12],
-  ['.tape--front', 22],
+  ['.tape--front', 10],
 ]
 
 export function useDepth() {

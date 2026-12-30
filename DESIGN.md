@@ -40,3 +40,11 @@ Trailer cuts: every ~13s the screen punches into three events in a row (1280px s
 ## Content rules
 
 No event times. Photos are Unsplash placeholders listed in `public/photos/SOURCES.txt`; swap in MART's own by keeping the same file names.
+
+## Tabs and pages
+
+Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. Only Home loads the video and WebGL.
+- Home on phones has its own composition: four full-width clips stacked top to bottom, title in two lines, front tape under MELA, countdown across the full width, two buttons. No crawl or bottom bar. The opening plays once per visit.
+- Pages: same black, tape yellow and Big Shoulders. Content sits in ruled ledgers, not cards; one full-bleed tape-yellow band per page. Events are a photo wall per zone, with unphotographed events set as large type.
+- Register is a stall with its shutter down. Swap `src/pages/Register.tsx` when registration opens.
+- Photos in `public/img` are stock placeholders; replace under the same names.

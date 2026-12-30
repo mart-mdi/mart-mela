@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react'
 import { Embers } from './components/Embers'
 import { FireTitle } from './components/FireTitle'
 import { Hud } from './components/Hud'
-import { Countdown, Tape, useCountdown } from './components/Lockdown'
+import { Countdown, Padlock, Tape, useCountdown } from './components/Lockdown'
 import { Shot, type ShotData } from './components/Panel'
 import { FEST } from './data/events'
 import { Bulbs } from './components/Bulbs'
@@ -17,7 +18,8 @@ import { Shooter } from './components/Shooter'
  * Opening (CSS, ~4s): radio call, scene powers on, back tape slams, LOCKDOWN stamp hits, title
  * ignites with a flash, front tape whips across it, then the facts and countdown land.
  * Clips are Pexels / Mixkit / Unsplash placeholders (public/video, public/photos SOURCES.txt).
- * Performance: at most 11 clips decode at once (6 on phones), no per-clip filters or blend modes.
+ * Phones get their own composition: four clips as full-width bands, nothing cropped to a strip.
+ * Performance: at most 11 clips decode at once (4 on phones), no per-clip filters or blend modes.
  */
 
 const TILES: ShotData[] = [
@@ -41,12 +43,17 @@ const CRAWL = [
   'Pottery', 'Face paint', 'Food stalls', 'Unicycle', 'Stilt walker', 'A gorilla and a panda on the loose',
 ].map((x) => `${x}  ◆  `).join('')
 
+// the opening plays once per visit; coming back to Home from another tab skips it
+let played = false
+
 export default function App() {
   const t = useCountdown(FEST.opensAt)
+  const [again] = useState(played)
+  useEffect(() => { played = true }, [])
   useDepth()
 
   return (
-    <main className={`stage${t.done ? ' stage--open' : ''}`}>
+    <main id="main" tabIndex={-1} className={`stage${t.done ? ' stage--open' : ''}${again ? ' stage--again' : ''}`}>
       <div className="world" aria-hidden="true">
         <div className="world__push">
           {TILES.map((s, i) => <Shot key={s.at} s={s} order={i} />)}
@@ -63,13 +70,18 @@ export default function App() {
 
       <section className="hero">
         <Embers />
-        <FireTitle words={['MART', 'MELA']} />
+        <div className="title">
+          <FireTitle words={['MART', 'MELA']} lit={again} />
+          {/* the strip across the foot of the title: the whole thing is sealed, name included */}
+          <Tape className="tape--front" />
+        </div>
         <p className="hero__facts"><span>{FEST.date}</span><span>{FEST.venue}</span></p>
         <Countdown t={t} />
+        <p className="hero__go">
+          <a className="btn" href="#/events">See what's inside</a>
+          <a className="btn btn--ghost" href="#/register"><Padlock className="btn__lock" />Registration</a>
+        </p>
       </section>
-
-      {/* the strip across the front of the title: the whole thing is sealed, name included */}
-      <Tape className="tape--front" />
 
       <Hud done={t.done} />
 

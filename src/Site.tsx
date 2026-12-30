@@ -1,0 +1,61 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { About } from './pages/About'
+import { Events } from './pages/Events'
+import { Register } from './pages/Register'
+import { Sponsors } from './pages/Sponsors'
+
+/*
+ * Five tabs on hash routes (GitHub Pages has no server routing). Home is the lockdown screen and
+ * carries all the video and WebGL, so it loads on its own; the other four are light pages.
+ * Phones get a tab bar at the thumb, desktops a bar across the top.
+ */
+const Home = lazy(() => import('./App'))
+
+const icon = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+)
+
+const TABS = [
+  { to: '#/', name: 'Home', title: 'MART Mela · 16 Jan 2027 · MDI Gurgaon', page: <Home />,
+    icon: icon(<><path d="M12 3v3M3.5 11 12 6l8.5 5" /><path d="M5 11v9h14v-9" /><path d="M9.5 20c0-4 1-6.5 2.5-9 1.5 2.5 2.5 5 2.5 9" /></>) },
+  { to: '#/about', name: 'About', title: 'About us · MART Mela', page: <About />,
+    icon: icon(<><circle cx="9" cy="8" r="3.3" /><path d="M2.8 20c.4-4 2.8-6 6.2-6s5.8 2 6.2 6" /><path d="M15.5 5.2a3.3 3.3 0 0 1 0 5.8M18 14.5c1.9.9 3 2.7 3.2 5.5" /></>) },
+  { to: '#/events', name: 'Events', title: 'Events · MART Mela', page: <Events />,
+    icon: icon(<><circle cx="12" cy="10.5" r="7" /><circle cx="12" cy="10.5" r="1.5" /><path d="M12 3.5v5.5M12 12v5.5M5 10.5h5.5M13.5 10.5H19M9.5 17 7 21.5h10L14.5 17" /></>) },
+  { to: '#/sponsors', name: 'Sponsors', title: 'Sponsor the Mela · MART Mela', page: <Sponsors />,
+    icon: icon(<><path d="M4 10v4h3.5L16 18.5v-13L7.5 10z" /><path d="M19 9.5a4 4 0 0 1 0 5M8 14.5 9.5 20h2.5l-1.2-4" /></>) },
+  { to: '#/register', name: 'Register', title: 'Registration · MART Mela', page: <Register />,
+    icon: icon(<><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /><rect x="5" y="10.5" width="14" height="10" rx="2" /><path d="M12 14.5v2.5" /></>) },
+]
+
+const find = () => TABS.find((t) => t.to === location.hash) ?? TABS[0]
+
+export default function Site() {
+  const [tab, setTab] = useState(find)
+  const first = useRef(true)
+
+  useEffect(() => {
+    const on = () => setTab(find())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+
+  useEffect(() => {
+    document.title = tab.title
+    if (first.current) { first.current = false; return }
+    window.scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }, [tab])
+
+  return (
+    <>
+      <nav className="tabs" aria-label="Main">
+        <a className="tabs__logo" href="#/" tabIndex={-1} aria-hidden="true">MART Mela</a>
+        {TABS.map((t) => (
+          <a key={t.to} className="tabs__tab" href={t.to} aria-current={t === tab ? 'page' : undefined}>{t.icon}<span>{t.name}</span></a>
+        ))}
+      </nav>
+      <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
+    </>
+  )
+}

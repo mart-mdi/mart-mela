@@ -25,6 +25,9 @@ const EVENTS: [string, string][] = [
   ['balloons', 'Balloon shooting'],
 ]
 
+// portrait screens crop hard: keep the subject in frame
+const FOCUS: Record<string, string> = { laser: '16% 50%', paintball: '40% 50%', vr: '65% 50%', bull: '55% 50%' }
+
 const HIT = 620
 const FIRST = 8500
 const EVERY = 13000
@@ -58,7 +61,7 @@ export function Cuts() {
   const [v, name] = EVENTS[shot.i]
   return (
     <div className={`cut cut--${shot.n}`} key={`${shot.i}-${shot.n}`} aria-hidden="true">
-      <img className="cut__img" src={`${base}cuts/${v}.jpg`} alt="" />
+      <img className="cut__img" src={`${base}cuts/${v}.jpg`} alt="" style={{ objectPosition: FOCUS[v] }} />
       <p className="cut__card">
         <span className="cut__word" data-word={name}>{name}</span>
         <span className="cut__meta">Unlocks 16.01.27</span>

@@ -1,0 +1,11 @@
+Stock placeholders until MART sends real photos. Pexels licence (free to use): https://www.pexels.com/license/
+Page for each: https://www.pexels.com/photo/<id>/
+pottery 37222842
+bangle 36738994
+cricket 13509805
+caricature 4442045
+food 28074076
+shadow 36534846
+retro 13038203
+crowd 4218027
+hockey: poster of the air hockey clip used earlier (see git history of ../video/SOURCES.txt)
