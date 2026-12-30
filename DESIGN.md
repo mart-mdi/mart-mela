@@ -43,7 +43,7 @@ No event times. Photos are Unsplash placeholders listed in `public/photos/SOURCE
 
 ## Tabs and pages
 
-Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. The active tab is a torn strip of tape. Tabs slide over each other from their own side with a strip of tape on the leading edge (View Transitions; a plain swap without them or with reduced motion).
+Five hash-routed tabs in `src/Site.tsx`: one bar at the bottom of every screen, Home in the middle standing on its own small fire, two tabs either side (About, Events | Sponsors, Register). The active tab is a torn strip of tape. Tabs slide over each other from their own side with a strip of tape on the leading edge (View Transitions; a plain swap without them or with reduced motion).
 - Home on phones has its own composition: four full-width clips stacked top to bottom, title in two lines, front tape under MELA, countdown across the full width, two buttons. No crawl or bottom bar. The opening plays once per visit.
 - Fire belongs to Home alone. Every other tab is another corner of the same fairground (`src/components/Scene.tsx`: two live clips, bulbs, sirens, tape) with its own sign: neon on About, a giant printed tape on Events, a lit billboard on Sponsors, LOCKED sprayed on the shutter on Register. Sign and words share one left margin at the bottom, and nothing crosses the letters, so the footage above stays clear.
 - Events is an evidence wall: prints and paper posters taped up crooked, with zone tabs printed on a sticky strip of tape. Only clips of about 1 MB or less play on cards.

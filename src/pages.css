@@ -1,33 +1,49 @@
 /* ============ The tabs, and the four pages behind them ============ */
 
-:root { --nav-h: 64px; --tabbar-h: 0px; --pad: clamp(1.1rem, 4.5vw, 4.5rem); }
-@media (max-width: 760px) { :root { --nav-h: 0px; --tabbar-h: calc(60px + env(safe-area-inset-bottom)); } }
+:root { --nav-h: 0px; --tabbar-h: calc(66px + env(safe-area-inset-bottom)); --pad: clamp(1.1rem, 4.5vw, 4.5rem); }
 
 html { scrollbar-color: #ffd52e80 var(--black); -webkit-text-size-adjust: 100%; }
 main:focus { outline: none; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--sea); outline-offset: 3px; }
 a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
-/* ---- tabs: a bar across the top; on phones, a tab bar under the thumb ---- */
+/* ---- tabs: a bar at the bottom, Home burning in the middle with two tabs either side ---- */
 .tabs {
-  position: fixed; inset: 0 0 auto; z-index: 20;
-  display: flex; align-items: center; gap: clamp(0.4rem, 1.6vw, 1.6rem);
-  height: var(--nav-h); padding: 0 var(--pad);
-  isolation: isolate; background: var(--black); border-bottom: 1px solid #ffffff1f;
+  position: fixed; inset: auto 0 0; z-index: 20;
+  display: flex; justify-content: center;
+  height: var(--tabbar-h); padding: 0 0.25rem env(safe-area-inset-bottom);
+  isolation: isolate; background: var(--black); border-top: 1px solid #ffffff1f;
 }
-.tabs__logo { margin-right: auto; font: 900 1.7rem/1 var(--display); text-transform: uppercase; color: var(--tape); text-decoration: none; }
-.tabs__tab { position: relative; display: flex; align-items: center; gap: 0.45rem; height: 100%; padding: 0 0.6rem; font: 600 1.1rem/1 var(--cond); letter-spacing: 0.02em; color: var(--chalk); text-decoration: none; }
-.tabs__tab svg { width: 1.3rem; height: 1.3rem; }
+.tabs__tab {
+  position: relative; display: flex; flex: 1 1 0; min-width: 0; max-width: 9.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  font: 600 0.86rem/1 var(--cond); letter-spacing: 0.02em; color: #d9cfdc; text-decoration: none; transition: transform 0.12s var(--ease-out), color 0.14s;
+}
+.tabs__tab > svg { width: 1.55rem; height: 1.55rem; }
+.tabs__tab:active { transform: scale(0.94); }
 .tabs__tab[aria-current] { color: var(--ink); }
-.tabs__tab[aria-current]::after { content: ''; position: absolute; z-index: -1; inset: 11px -2px; rotate: -3deg; background: linear-gradient(180deg, #fff3a0, #ffd21f 35%, #e6b600); }
+.tabs__tab[aria-current]:not(.tabs__tab--home)::after { content: ''; position: absolute; z-index: -1; inset: 6px 3px; rotate: -3deg; background: linear-gradient(180deg, #fff3a0, #ffd21f 35%, #e6b600); }
 @media (hover: hover) and (pointer: fine) { .tabs__tab:not([aria-current]):hover { color: var(--tape); } }
-@media (max-width: 760px) {
-  .tabs { inset: auto 0 0; height: var(--tabbar-h); padding: 0 0.25rem env(safe-area-inset-bottom); gap: 0; border: 0; border-top: 1px solid #ffffff1f; background: var(--black); }
-  .tabs__logo { display: none; }
-  .tabs__tab { flex: 1; min-width: 0; flex-direction: column; justify-content: center; gap: 0.3rem; padding: 0; font-size: 0.86rem; color: #d9cfdc; transition: transform 0.12s var(--ease-out); }
-  .tabs__tab svg { width: 1.55rem; height: 1.55rem; }
-  .tabs__tab:active { transform: scale(0.94); }
-  .tabs__tab[aria-current]::after { inset: 5px 3px; }
+
+/* Home stands up out of the bar on its own fire; the fire grows while you are there */
+.tabs__tab--home { justify-content: flex-end; padding-bottom: 0.45rem; }
+.tabs__tab--home[aria-current] { color: var(--tape); }
+.torch { position: absolute; left: 50%; bottom: 27px; width: 58px; height: 58px; margin-left: -29px; }
+.torch b { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle at 50% 85%, #ffe26b, #ffb01f 60%, #ff7a1f); color: var(--ink); }
+.torch b svg { width: 1.8rem; height: 1.8rem; }
+.flames { position: absolute; left: 50%; bottom: 3px; width: 84px; height: 88px; margin-left: -42px; transform-origin: 50% 100%; transform: scale(0.86); transition: transform 0.3s var(--ease-out); overflow: visible; }
+[aria-current] .flames { transform: scale(1.06); }
+.flames path { transform-box: fill-box; transform-origin: 50% 100%; animation: lick 0.9s ease-in-out infinite alternate; }
+.flames .flames__b { scale: 1 1.1; animation-duration: 0.7s; animation-delay: -0.3s; }
+.flames .flames__c { scale: 0.95 1.28; animation-duration: 0.55s; animation-delay: -0.2s; }
+@keyframes lick { from { transform: scale(1.03, 0.9) skewX(-3deg); } to { transform: scale(0.95, 1.08) skewX(4deg); } }
+@media (prefers-reduced-motion: reduce) { .flames path { animation: none; } .flames { transition: none; } }
+
+.tabs__logo, .tabs__date { display: none; }
+@media (min-width: 1000px) {
+  .tabs__logo, .tabs__date { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; margin: 0; text-decoration: none; }
+  .tabs__logo { left: var(--pad); font: 900 1.7rem/1 var(--display); text-transform: uppercase; color: var(--tape); }
+  .tabs__date { right: var(--pad); font: 600 1.1rem/1 var(--cond); color: #d9cfdc; }
+  .tabs__tab { font-size: 1rem; }
 }
 
 /* ---- buttons ---- */

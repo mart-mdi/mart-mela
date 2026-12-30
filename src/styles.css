@@ -34,7 +34,7 @@ body:has(.stage) { overflow: hidden; }
 
 /* ================= the scene: the whole fest in one still frame ================= */
 
-.stage { position: relative; height: 100svh; overflow: hidden; isolation: isolate; background: var(--black); }
+.stage { position: relative; height: calc(100svh - var(--tabbar-h)); overflow: hidden; isolation: isolate; background: var(--black); }
 
 .world { position: absolute; inset: 0; animation: power-on 2s var(--ease-out) 0.5s both, shake 0.5s linear 2.05s; }
 /* the only camera move: one slow push on the whole frame (one layer, compositor only) */
@@ -517,7 +517,6 @@ body:has(.stage) { overflow: hidden; }
 /* ================= phone: portrait ================= */
 
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-  .stage { height: calc(100svh - var(--tabbar-h)); }
   /* four clips, each the full width of the phone, so every one can be read; the rest never load */
   .t-c, .t-d, .t-e, .t-f, .t-h, .t-i, .t-k { display: none; }
   .t-a, .t-b, .t-g, .t-j { left: 0; width: 100%; mask-image: linear-gradient(180deg, transparent, #000 22%, #000 80%, transparent); }
@@ -530,7 +529,7 @@ body:has(.stage) { overflow: hidden; }
     linear-gradient(180deg, #07050c66 0%, transparent 10%, transparent 80%, #07050c99 100%),
     linear-gradient(180deg, #ff7a2e2e 0%, #ff3d5a14 40%, transparent 60%, #0e5d732e 100%); }
   .beams, .sweep { display: none; }
-  .hero { align-content: space-between; justify-items: stretch; padding: 17svh 1rem 1rem; gap: 0.8rem; }
+  .hero { align-content: space-between; justify-items: stretch; padding: 15svh 1rem 2.9rem; gap: 0.8rem; }
   .title { justify-self: center; margin-bottom: auto; }
   .fire { font-size: min(38vw, 19svh); line-height: 0.82; }
   .fire__core > span, .fire__flame > span, .fire__ghost > span, .fire__hot > span, .fire__depth > span { display: block; }
