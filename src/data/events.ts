@@ -62,7 +62,7 @@ export const EVENTS: MelaEvent[] = [
 
   { id: 'booths', name: 'Photo Booths', line: 'Props, poses, proof you were here.', zone: 'photos', heat: 1, span: 'lead' },
   { id: 'unicycle', name: 'Unicycle Artist', line: 'One wheel. Zero chill.', zone: 'photos', heat: 3 },
-  { id: 'stilt', name: 'Stilt Walker', line: 'Look up.', zone: 'photos', heat: 2 },
+  { id: 'stilt', name: 'Stilt Walker', line: 'Look up.', zone: 'photos', heat: 2, photo: 'img/mela-stilts.jpg' },
   { id: 'gorilla', name: 'Gorilla', line: 'Loose on campus. Do not feed.', zone: 'photos', heat: 4 },
   { id: 'panda', name: 'Panda', line: 'Free hugs, probably.', zone: 'photos', heat: 1 },
 

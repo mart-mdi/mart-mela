@@ -4,14 +4,22 @@ import { Shooter } from '../components/Shooter'
 
 // MART facts: https://mdi.ac.in/student-life/student-clubs/activity-clubs/mart
 // and https://insideiim.com/m-a-r-t-the-student-run-cooperative-store-mdi-gurgaon-goes-online
+// Mela figures and last year's photos: MART's own sponsorship deck, MART Mela 4.0
 const base = import.meta.env.BASE_URL
 
 const WORK: [string, string][] = [
   ['Run the store', 'Snacks, toiletries, stationery and sports gear, on campus and online, delivered to your door at night.'],
-  ['Make the merch', 'MDI hoodies, batch T-shirts, mugs, pens and keychains, designed and sold by students and shipped to alumni across India.'],
+  ['Make the merch', 'Hoodies, tees, mugs and more: over 40 designs of our own, and more than 2,000 pieces sold in a single year, to students and to alumni across India.'],
   ['Settle in new batches', 'Mattresses, blankets and everything else you forget to pack, at prices students can afford.'],
   ['Show up for the big days', 'Merchandise stalls at convocation and the National Alumni Meet, white tees for Holi, scribble T-shirts for the batch that is leaving.'],
   ['Keep campus busy', 'Auctions, online quizzes and hoodie design competitions through the year.'],
+]
+
+const LAST_YEAR: [string, string][] = [
+  ['mela-stalls', 'The stalls, outside the library'],
+  ['mela-arena', 'The neon laser tag arena'],
+  ['mela-stilts', 'Yes, he walked around like this all day'],
+  ['mela-lawns', 'Food and friends on the lawns'],
 ]
 
 const FAQ: [string, string][] = [
@@ -24,18 +32,25 @@ const FAQ: [string, string][] = [
 export function About() {
   return (
     <main id="main" tabIndex={-1} className="page">
-      <Scene clips={['wheel', 'booth']} words={["Who's", 'MART?']} fit={6}>
+      <Scene clips={['wheel', 'booth']} sign="neon" title={["Who's", 'MART?']}>
         <p className="big">The students who run MDI Gurgaon's campus store. This time, we are throwing a fest.</p>
         <p><a className="btn" href="#/events">See the events</a></p>
       </Scene>
 
       <section className="lede">
         <p className="shout">For one day the campus turns into a fairground: laser tag, paintball, a bull to fall off, craftspeople at work, food stalls and a stage that runs on fire.</p>
-        <p className="big">MART is the Merchandising and Retail Team. MART Mela is on Saturday 16 January 2027.</p>
+        <p className="big">MART Mela is back for its fourth year, this time as a winter carnival. It is on Saturday 16 January 2027, the first fest on campus after New Year.</p>
+      </section>
+
+      <section className="lastyear">
+        <h2>Last year, for real</h2>
+        <p className="big">Every laser tag slot went within five minutes of opening. More than 700 people signed up.</p>
+        <ul className="snaps">{LAST_YEAR.map(([f, t]) => <li key={f}><img src={`${base}img/${f}.jpg`} alt="" loading="lazy" /><p>{t}</p></li>)}</ul>
       </section>
 
       <section className="rest">
         <h2>What we do the rest of the year</h2>
+        <p className="big">MART is MDI's Merchandising and Retailing Team: 41 students who run a real business between classes.</p>
         {/* each poster sticks, and the next one lands on top of it */}
         <ul className="pile">{WORK.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ul>
       </section>
@@ -44,7 +59,7 @@ export function About() {
         <img src={`${base}img/food.jpg`} alt="" loading="lazy" />
         <Tape className="tape--cause" />
         <h2>None of the profit is ours</h2>
-        <p className="big">MART is non-profit. What the store makes goes to a social cause at the end of every financial year.</p>
+        <p className="big">MART is non-profit. What the store makes goes to a social cause at the end of every financial year. We also pack festive boxes for the housekeeping, security and support staff who keep MDI running.</p>
       </section>
 
       <section className="faq">

@@ -43,11 +43,11 @@ No event times. Photos are Unsplash placeholders listed in `public/photos/SOURCE
 
 ## Tabs and pages
 
-Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. The active tab is a torn strip of tape, and a strip whips across the screen when the tab changes.
+Five hash-routed tabs in `src/Site.tsx`: a bottom tab bar on phones, a top bar on desktop. The active tab is a torn strip of tape. Tabs slide over each other from their own side with a strip of tape on the leading edge (View Transitions; a plain swap without them or with reduced motion).
 - Home on phones has its own composition: four full-width clips stacked top to bottom, title in two lines, front tape under MELA, countdown across the full width, two buttons. No crawl or bottom bar. The opening plays once per visit.
-- Every open tab is another corner of Home's fairground. `src/components/Scene.tsx` is its top: two live clips, bulbs, sirens, tape and a burning title. Clips and fire stop when scrolled away.
+- Fire belongs to Home alone. Every other tab is another corner of the same fairground (`src/components/Scene.tsx`: two live clips, bulbs, sirens, tape) with its own sign: neon on About, a giant printed tape on Events, a lit billboard on Sponsors, LOCKED sprayed on the shutter on Register. Sign and words share one left margin at the bottom, and nothing crosses the letters, so the footage above stays clear.
 - Events is an evidence wall: prints and paper posters taped up crooked, with zone tabs printed on a sticky strip of tape. Only clips of about 1 MB or less play on cards.
-- About stacks loud paper posters with `position: sticky`. Sponsors prints a typed brand name on the tape and on an event.
+- About stacks loud paper posters with `position: sticky`. Sponsors prints a typed brand name on the tape and on an event. Real Mela 3.0 photos are tacked up as prints. Packages are tickets, biggest first.
 - Paper colours: tape yellow, #ff6a88, sea, #ff8a3d, chalk, always with ink text. Tilt stays under 3 degrees so text reads.
 - Booking and the desk (`#/book`, `#/desk`) are tickets and stubs in the same colours, with no video or WebGL, because they carry the registration rush.
 - Register is a stall with its shutter down. Swap `src/pages/Register.tsx` when registration opens.

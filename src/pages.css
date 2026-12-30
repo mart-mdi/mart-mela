@@ -50,6 +50,7 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .page h2 { font-size: clamp(2.5rem, 5.5vw, 4.6rem); line-height: 0.92; }
 .page p { max-width: 62ch; text-wrap: pretty; font-size: 1.1rem; }
 .page .big { font-size: clamp(1.35rem, 2.3vw, 1.9rem); line-height: 1.35; }
+.page h2 + .big { margin-top: 1.1rem; }
 .page section { padding: clamp(3rem, 7vw, 6rem) var(--pad) 0; }
 
 /* ---- the night the whole site stands in: siren red one side, fairground orange the other ---- */
@@ -61,11 +62,21 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
     radial-gradient(90vmax 60vmax at 100% 55%, #ff7a2a33, transparent 70%),
     radial-gradient(80vmax 60vmax at 10% 100%, #2a5bff33, transparent 70%);
 }
-.wipe {
-  position: fixed; left: -20%; width: 140%; top: 38%; height: 26svh; z-index: 30; pointer-events: none; rotate: -8deg;
-  background: linear-gradient(180deg, #fff7b0, #ffd21f 22% 78%, #c99a00); translate: 130% 0; animation: wipe 0.42s cubic-bezier(0.77, 0, 0.175, 1) both;
-}
-@keyframes wipe { from { translate: -130% 0; } to { translate: 130% 0; } }
+/* tabs slide over each other from their own side, a strip of tape on the leading edge */
+.tabs { view-transition-name: tabs; }
+::view-transition { background: var(--black); pointer-events: none; }
+::view-transition-group(tabs) { z-index: 2; animation: none; }
+::view-transition-old(tabs) { display: none; }
+::view-transition-new(tabs) { animation: none; }
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; animation: 0.42s cubic-bezier(0.32, 0.72, 0, 1) both; }
+::view-transition-old(root) { animation-name: slide-away; }
+::view-transition-new(root) { animation-name: slide-over; box-shadow: 0 0 0 12px var(--ink), 0 0 0 40px var(--tape); }
+@keyframes slide-over { from { transform: translateX(calc(100% + 40px)); } }
+@keyframes slide-away { to { transform: translateX(-28%); opacity: 0.35; } }
+[data-go=back]::view-transition-old(root) { animation-name: slide-away-back; }
+[data-go=back]::view-transition-new(root) { animation-name: slide-over-back; }
+@keyframes slide-over-back { from { transform: translateX(calc(-100% - 40px)); } }
+@keyframes slide-away-back { to { transform: translateX(28%); opacity: 0.35; } }
 .range--page { position: fixed; z-index: 12; }
 
 /* ---- the scene on top of every open tab ---- */
@@ -78,20 +89,47 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .scene .bulbs { top: 0; z-index: 1; }
 .scene .siren, .stall .siren { z-index: 0; }
 .scene .siren span, .stall .siren span { animation-duration: 3.2s; }
-.scene .title, .stall .title { justify-self: start; width: max-content; }
-.page .fire { max-width: none; font-size: min(calc(150vw / var(--fit, 6) / 1.1), 24svh, 13.5rem); line-height: 0.86; letter-spacing: -0.005em; animation-delay: 0s; }
-.tape--far { top: 24%; rotate: 5deg; z-index: -1; animation: tape-whip 0.5s var(--ease-out) 0.15s both, flutter 5s ease-in-out 1s infinite; }
-.title .tape--foot { top: 98%; rotate: -3deg; animation: tape-whip-r 0.5s var(--ease-out) 0.3s both, flutter 4.4s ease-in-out 1s infinite; }
-.scene .title .tape--foot { left: 0; margin-left: calc(var(--pad) * -1 - 10vw); }
-.scene__say { position: relative; display: grid; gap: 1rem; margin-top: 3rem; animation: rise 0.45s var(--ease-out) 0.2s both; }
+.tape--far { top: 20%; rotate: 3deg; z-index: -1; animation: tape-whip 0.5s var(--ease-out) 0.15s both, flutter 5s ease-in-out 1s infinite; }
+
+/* the signs: one per tab, all standing on the same left margin */
+.page .sign { max-width: none; line-height: 0.86; }
+.sign > span { display: inline-block; white-space: pre; }
+.page .sign--neon { font-size: min(13vw, 25svh, 12.5rem); color: #ffe6ee; text-shadow: 0 0 0.03em #ff4d85, 0 0 0.12em #ff2f6e, 0 0 0.4em #ff2f6ea6; animation: neon-on 0.9s linear 0.25s both; }
+.sign--neon > span + span { color: #e2f8ff; text-shadow: 0 0 0.03em #3fd2ff, 0 0 0.12em #1fb4ff, 0 0 0.4em #1fb4ffa6; }
+@keyframes neon-on { 0%, 14% { opacity: 0.12; } 16%, 24% { opacity: 1; } 26%, 52% { opacity: 0.2; } 56%, 100% { opacity: 1; } }
+
+/* the words are printed on the tape, so they always share its angle */
+.page .sign--strip {
+  width: max-content; min-width: calc(100vw + 20vw); margin-left: calc(var(--pad) * -1 - 10vw); padding: 0.2em 10vw 0.16em calc(var(--pad) + 10vw);
+  font-size: min(12vw, 22svh, 11rem); color: var(--ink); rotate: -2deg; transform-origin: 10vw 100%;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0.07em / 100% 0.025em no-repeat, linear-gradient(var(--ink), var(--ink)) 0 calc(100% - 0.07em) / 100% 0.025em no-repeat,
+    linear-gradient(180deg, #fff7b0, #ffd21f 22% 78%, #d9a900);
+  box-shadow: 0 18px 34px -8px #000c; animation: tape-whip 0.5s var(--ease-out) 0.2s both;
+}
+
+/* a hoarding: three lamps, a steel frame, one pasted sheet */
+.page .sign--board {
+  position: relative; width: max-content; padding: 0.24em 0.3em 0.2em; font-size: min(12vw, 17svh, 9rem); color: var(--ink);
+  background: radial-gradient(60% 90% at 20% 0, #fff, transparent), radial-gradient(60% 90% at 80% 0, #fff, transparent), #ffd9a8;
+  border: 0.07em solid #2b2533; box-shadow: 0 22px 44px -10px #000d, 0 0 70px #ffb45a59; animation: board-drop 0.55s var(--ease-out) 0.15s both;
+}
+.sign--board > span { display: block; }
+.sign--board::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 0.28em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 28' preserveAspectRatio='none'%3E%3Cpath d='M58 28V8h4v20zM44 3h32l7 11H37z' fill='%232b2533'/%3E%3Cpath d='M37 14h46v4H37z' fill='%23fff2c4'/%3E%3C/svg%3E") 0 100% / 33.333% 100%; }
+.sign--board::after { content: ''; position: absolute; inset: 0; background: #0d0a12; opacity: 0; animation: lamps-on 0.75s linear 0.5s backwards; }
+@keyframes board-drop { from { opacity: 0; transform: translateY(-14%); } }
+@keyframes lamps-on { 0%, 30% { opacity: 0.8; } 34%, 46% { opacity: 0.25; } 48%, 70% { opacity: 0.7; } 74%, 100% { opacity: 0; } }
+.scene__say { position: relative; display: grid; gap: 1rem; margin-top: 1.8rem; animation: rise 0.45s var(--ease-out) 0.2s both; }
 .scene__say .big { max-width: 30ch; font-weight: 600; }
 @media (max-width: 760px) {
   .scene { padding: 24svh var(--pad) 1.8rem; }
   .scene__clip--0 { width: 100%; height: 56%; mask-image: linear-gradient(180deg, #000 70%, transparent); }
   .scene__clip--1 { width: 100%; top: 40%; height: 60%; mask-image: linear-gradient(180deg, transparent, #000 30%); }
-  .page .fire { font-size: min(calc(205vw / var(--fit, 6)), 21svh); line-height: 0.82; }
-  .tape--far { top: 15%; rotate: 9deg; }
-  .title .tape--foot { top: 101%; }
+  .page .sign--neon { font-size: min(34.5vw, 21svh); }
+  .sign--neon > span { display: block; }
+  .page .sign--strip { font-size: 15.5vw; }
+  .page .sign--board { font-size: min(20.5vw, 15svh); }
+  .tape--far { top: 14%; rotate: 5deg; }
 }
 
 /* ---- About ---- */
@@ -114,6 +152,14 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .cause::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #07050c 0%, #07050c33 22%, #07050c40 40%, #07050cf0 82%); }
 .page .cause h2 { max-width: 9ch; font-size: clamp(4rem, 12vw, 9rem); line-height: 0.84; color: var(--tape); }
 .tape--cause { top: 20%; rotate: -7deg; }
+/* last year's prints, tacked up a little crooked */
+.snaps { margin: 2.2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.4rem; }
+.snaps li { padding: 10px 10px 0; background: var(--chalk); color: var(--ink); box-shadow: 0 18px 30px -14px #000; rotate: -1.2deg; }
+.snaps li:nth-child(even) { rotate: 1.4deg; }
+.snaps img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; outline: 1px solid #0000001a; outline-offset: -1px; }
+.snaps li:nth-child(3) img { object-position: 50% 28%; }
+.page .snaps p { margin: 0; padding: 0.75rem 0.2rem 0.9rem; font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+@media (min-width: 760px) { .snaps { grid-template-columns: 3fr 2fr; } .snaps li:nth-child(n) img { aspect-ratio: auto; height: 23rem; } .snaps li:nth-child(4) { order: 1; } .snaps li:nth-child(3) { order: 2; } }
 
 .faq h2 { margin-bottom: 1.4rem; }
 .faq details { border-top: 1px solid #ffffff2e; max-width: 60rem; }
@@ -198,7 +244,21 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
 .ways li { margin: 0 -4vw -10px; padding: clamp(1.8rem, 4vw, 3rem) calc(var(--pad) + 4vw); display: grid; gap: 0.6rem 3rem; color: var(--ink); background: var(--tape); rotate: -2deg; box-shadow: 0 14px 26px -12px #000; }
 .ways li:nth-child(2) { background: #ff6a88; rotate: 1.6deg; } .ways li:nth-child(3) { background: var(--sea); rotate: -1.2deg; } .ways li:nth-child(4) { background: #ff8a3d; rotate: 2deg; }
 .page .ways h3 { font-size: clamp(2.7rem, 6vw, 4.8rem); line-height: 0.86; }
+.ways li:nth-child(5) { background: var(--chalk); rotate: -1.4deg; }
 .ways p { font-size: 1.2rem; font-weight: 600; }
+.ways strong { display: block; font: 600 1.3rem/1.2 var(--cond); }
+.page .crowd { min-height: 74svh; }
+.page .crowd h2 { max-width: 8ch; }
+/* packages: tickets, the biggest first */
+.packages > ul { margin: 2.2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1rem; }
+.packages > ul > li { display: flex; flex-direction: column; background: #1c1526; box-shadow: 0 16px 26px -14px #000; }
+.page .packages h3 { padding: 0.9rem 1.2rem 0.75rem; font-size: 2.3rem; line-height: 0.92; color: var(--ink); background: linear-gradient(180deg, #fff3a0, #ffd21f 22% 80%, #e6b600); }
+.packages li ul { margin: 0; padding: 0.6rem 1.2rem 1.1rem; list-style: none; font-size: 1.1rem; }
+.packages li li { padding: 0.55rem 0; }
+.packages li li + li { border-top: 1px dashed #ffffff33; }
+@media (min-width: 700px) { .packages > ul { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1100px) { .packages > ul { grid-template-columns: 1.35fr 1.15fr 1fr 1fr; } .page .packages h3 { font-size: 2rem; } }
+.close a:not(.btn) { color: var(--tape); text-underline-offset: 0.2em; }
 @media (min-width: 900px) { .ways li { grid-template-columns: 3fr 2fr; align-items: center; } }
 .page .close { padding-top: clamp(5rem, 10vw, 8rem); display: grid; gap: 1.2rem; }
 .close h2 { max-width: 14ch; }
@@ -211,10 +271,12 @@ a, button, summary { -webkit-tap-highlight-color: transparent; touch-action: man
   background: radial-gradient(70% 46% at 50% 56%, #07050ce6 20%, #07050c80 100%), repeating-linear-gradient(180deg, #6a6275 0 2px, #4b4458 2px 16px, #322c3b 30px, #15121a 36px);
   box-shadow: 0 24px 40px #000c; animation: peek 7s var(--ease-out) 2s infinite;
 }
-@keyframes peek { 0%, 78%, 100% { translate: 0 0; } 84% { translate: 0 -5%; } 88% { translate: 0 0.6%; } 90% { translate: 0 -0.8%; } 92% { translate: 0 0; } }
+@keyframes peek { 0%, 78%, 100% { translate: 0 0; } 84% { translate: 0 -5svh; } 88% { translate: 0 0.6svh; } 90% { translate: 0 -0.8svh; } 92% { translate: 0 0; } }
 .stall__lock { position: relative; z-index: 1; width: 104px; padding: 12px; border: 0; background: none; color: var(--tape); cursor: pointer; transform-origin: 50% 20%; animation: lock-shake 4s ease-in-out 1s infinite; }
 .stall__lock svg { display: block; width: 100%; filter: drop-shadow(0 8px 10px #000a); }
-.stall .title { justify-self: center; margin-top: 1.4rem; }
+.painted { display: grid; justify-items: center; gap: 0.6rem; animation: peek 7s var(--ease-out) 2s infinite; }
+/* sprayed on the slats, whose seams show through */
+.page .sign--paint { font-size: min(32vw, 27svh, 15rem); color: transparent; background: repeating-linear-gradient(180deg, #ffd52e 0 26px, #d8a90f 32px, #8f6d08 36px); background-clip: text; }
 .page .stall .big { max-width: 26ch; font-weight: 600; }
 .tape--x1 { top: 9%; rotate: -6deg; animation: tape-whip 0.5s var(--ease-out) 0.1s both; }
 .tape--x2 { top: 90%; rotate: 4deg; animation: tape-whip-r 0.5s var(--ease-out) 0.25s both; }

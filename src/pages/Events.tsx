@@ -45,7 +45,7 @@ export function Events() {
 
   return (
     <main id="main" tabIndex={-1} className="page">
-      <Scene clips={['laser', 'fire']} words={['Inside', 'the tape']} fit={8}>
+      <Scene clips={['laser', 'fire']} sign="strip" title={['Inside the tape']}>
         <p className="big">Five corners of campus, one day. The stars show how wild it gets.</p>
         <p>Some events will need a booking, and booking is still locked.</p>
       </Scene>
