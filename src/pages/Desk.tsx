@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { rpc, shotUrl, when, type DeskEvent, type DeskState, type Row } from '../booking/api'
 import { Gate } from '../booking/Gate'
 
-const VIEWS = ['Check in', 'Payments', 'Bookings', 'Events', 'Testers'] as const
+const VIEWS = ['Check in', 'Payments', 'Bookings', 'Events', 'UPI', 'Testers'] as const
 type View = (typeof VIEWS)[number]
 const STATUS: Record<Row['status'], string> = { held: 'Paying', review: 'Check payment', confirmed: 'Confirmed', waitlist: 'Waitlist', cancelled: 'Cancelled', expired: 'Ran out of time', rejected: 'Payment refused' }
 
@@ -34,6 +34,7 @@ function Inside() {
       {view === 'Payments' && <Payments {...p} due={due} />}
       {view === 'Bookings' && <Bookings {...p} />}
       {view === 'Events' && <Events {...p} />}
+      {view === 'UPI' && <Upi run={run} busy={busy} />}
       {view === 'Testers' && <Testers {...p} />}
     </section>
   )
@@ -172,9 +173,11 @@ function Events({ d, run, busy }: P) {
                   <button className="btn btn--ghost" disabled={busy}>{t ? 'Save' : 'Add slot'}</button>
                   {t && <p>{used(t.id)} taken, {queue(t.id)} waiting</p>}
                 </form>
+                {t && <p className="row"><Sure label="Remove slot" ask="Remove this slot" disabled={busy} go={() => run('admin_remove_slot', { p_id: t.id })} /></p>}
               </li>
             ))}
           </ul>
+          <p className="row"><Sure label="Remove event" ask={`Remove ${e.name} and its slots`} disabled={busy} go={() => run('admin_remove_event', { p_id: e.id })} /></p>
         </details>
       ))}
       <details className="edit"><summary>Add an event</summary><EventForm run={run} busy={busy} /></details>
@@ -196,6 +199,28 @@ function EventForm({ e, run, busy }: { e?: DeskEvent; run: P['run']; busy: boole
       <label>Minutes to pay<input name="hold" type="number" min={1} max={1440} required defaultValue={e?.hold_minutes ?? 15} /></label>
       <button className="btn" disabled={busy}>{e ? 'Save event' : 'Add event'}</button>
     </form>
+  )
+}
+
+function Upi({ run, busy }: Pick<P, 'run' | 'busy'>) {
+  const [upi, setUpi] = useState<{ id: string | null; name: string | null }>(), [msg, setMsg] = useState('')
+  useEffect(() => { rpc<{ id: string | null; name: string | null }>('admin_payment', {}, 3).then(setUpi).catch((e: Error) => setMsg(e.message)) }, [])
+  if (!upi) return <p role="status">{msg || 'Loading…'}</p>
+  return (
+    <>
+      <p>Everyone booking a paid event pays this account. A change applies to the next person who opens the payment screen.</p>
+      <form className="form" onSubmit={(ev) => {
+        ev.preventDefault()
+        const f = new FormData(ev.currentTarget)
+        setMsg('')
+        void run('admin_save_payment', { p_upi: f.get('upi'), p_name: f.get('name') }).then((ok) => { if (ok) setMsg('Saved.') })
+      }}>
+        <label>UPI ID<input name="upi" required autoCapitalize="none" autoComplete="off" defaultValue={upi.id ?? ''} /></label>
+        <label>Name shown to students<input name="name" required defaultValue={upi.name ?? ''} /></label>
+        <button className="btn" disabled={busy}>Save</button>
+        {msg && <p role="status">{msg}</p>}
+      </form>
+    </>
   )
 }
 

@@ -88,6 +88,16 @@ async function rules() {
   await refuse(as(admin, 'select admin_add($1, $2, $3, $4)', [later, 'S', 'R1', '']).then(() => as(admin, 'select admin_add($1, $2, $3, $4)', [later, 'S', 'R1', ''])), /already_booked/)
   assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, true)
   assert.equal((await as(admin, 'select admin_check_in($1)', [al.code])).ok, false, 'a pass works once')
+  // desk edits
+  await refuse(as(a, 'select admin_save_payment($1, $2)', ['me@upi', 'Me']), /not_admin/)
+  await refuse(as(a, 'select admin_remove_event($1)', ['locked']), /not_admin/)
+  await refuse(as(admin, 'select admin_save_payment($1, $2)', ['not a upi', 'MART']), /bad_upi/)
+  await as(admin, 'select admin_save_payment($1, $2)', ['mart@upi', 'MART'])
+  assert.deepEqual((await as(a, 'select my_state()')).upi, { id: 'mart@upi', name: 'MART' })
+  await refuse(as(admin, 'select admin_remove_slot($1)', [free]), /has_bookings/)
+  await refuse(as(admin, 'select admin_remove_event($1)', ['paid']), /has_bookings/)
+  await as(admin, 'select admin_remove_event($1)', ['locked'])
+  await refuse(claim(a, locked), /no_slot/)
   console.log('rules: all checks passed')
 }
 
