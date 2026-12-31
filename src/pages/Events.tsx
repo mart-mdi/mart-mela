@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Star } from '../components/Hud'
 import { Shot } from '../components/Panel'
 import { Scene } from '../components/Scene'
@@ -25,7 +25,6 @@ function Card({ e }: { e: MelaEvent }) {
 /** An evidence wall per zone: prints and posters taped up crooked, with the zone tabs on tape. */
 export function Events() {
   const [at, setAt] = useState<Zone>('games')
-  const strip = useRef<HTMLDivElement>(null)
 
   // the strip marks whichever zone is under the middle of the screen
   useEffect(() => {
@@ -36,11 +35,6 @@ export function Events() {
     ZONES.forEach((z) => io.observe(document.getElementById(z.key)!))
     return () => io.disconnect()
   }, [])
-  useEffect(() => {
-    const s = strip.current
-    const b = s?.querySelector<HTMLElement>('[aria-current]')
-    if (s && b) s.scrollTo({ left: b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' })
-  }, [at])
 
   return (
     <main id="main" tabIndex={-1} className="page">
@@ -49,7 +43,7 @@ export function Events() {
         <p>Some events will need a booking, and booking is still locked.</p>
       </Scene>
 
-      <div className="jump" role="group" aria-label="Jump to a zone" ref={strip}>
+      <div className="jump" role="group" aria-label="Jump to a zone">
         {ZONES.map((z) => (
           <button key={z.key} type="button" aria-current={z.key === at || undefined} onClick={() => document.getElementById(z.key)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })}>{z.name}</button>
         ))}
