@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Marquee } from './components/Marquee'
+import { More } from './components/More'
 import { About } from './pages/About'
 import { Events } from './pages/Events'
 import { Register } from './pages/Register'
@@ -84,6 +85,7 @@ export default function Site() {
         <Marquee tabs={TABS} current={at < 0 ? TABS.length - 1 : at} />
         <p className="tabs__date" aria-hidden="true">Sat 16 Jan 2027</p>
       </nav>}
+      {at >= 0 && <More key={tab.to} side={at < 2 ? 'right' : 'left'} />}
       {member && tab.to !== '#/desk' && <Suspense><Strip /></Suspense>}
       <Suspense fallback={<main id="main" className="stage" />}>{tab.page}</Suspense>
     </>
