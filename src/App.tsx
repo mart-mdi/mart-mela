@@ -70,7 +70,7 @@ export default function App() {
       <section className="hero">
         <Embers />
         <div className="title">
-          <FireTitle words={['MART', 'MELA']} lit={again} />
+          <FireTitle words={['MART', 'MELA', '4.0']} lit={again} />
           {/* the strip across the foot of the title: the whole thing is sealed, name included */}
           <Tape className="tape--front" />
         </div>

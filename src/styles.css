@@ -140,7 +140,7 @@ body:has(.stage) { overflow: hidden; }
   position: relative;
   display: grid;
   margin: 0;
-  font: 900 min(15.5vw, 26vh, 15rem)/0.86 var(--display);
+  font: 900 min(11.6vw, 26vh, 15rem)/0.86 var(--display);
   text-transform: uppercase;
   letter-spacing: -0.005em;
   white-space: nowrap;
@@ -213,7 +213,8 @@ body:has(.stage) { overflow: hidden; }
 .title { position: relative; }
 .hero__go { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.7rem; position: relative; pointer-events: auto; animation: rise 0.7s var(--ease-out) 3.7s both; }
 .hero__facts, .count { animation: rise 0.7s var(--ease-out) both; }
-.hero__facts { animation-delay: 3.4s; }
+.hero__facts { animation-delay: 3.4s;   margin-top: clamp(2.8rem, 5.6vw, 5rem);
+}
 .count { animation-delay: 3.55s; }
 
 .hero__facts {
@@ -320,7 +321,7 @@ body:has(.stage) { overflow: hidden; }
 .tape--back { z-index: 4; top: 30%; rotate: 7deg; animation: tape-whip 0.55s var(--ease-out) 1.3s both, flutter 5s ease-in-out 2s infinite; }
 /* across the foot of the title, whipped in after it catches fire */
 .title .tape { left: 50%; width: 124vw; margin-left: -62vw; pointer-events: auto; }
-.tape--front { top: 90%; rotate: -4.5deg; animation: tape-whip-r 0.5s var(--ease-out) 3s both, flutter 4.4s ease-in-out 3.6s infinite; }
+.tape--front { top: 108%; rotate: -2deg; animation: tape-whip-r 0.5s var(--ease-out) 3s both, flutter 4.4s ease-in-out 3.6s infinite; }
 .tape--front .tape__print { translate: -9% 0; }
 
 /* ================= trailer cuts ================= */
@@ -529,16 +530,16 @@ body:has(.stage) { overflow: hidden; }
     linear-gradient(180deg, #07050c66 0%, transparent 10%, transparent 80%, #07050c99 100%),
     linear-gradient(180deg, #ff7a2e2e 0%, #ff3d5a14 40%, transparent 60%, #0e5d732e 100%); }
   .beams, .sweep { display: none; }
-  .hero { align-content: space-between; justify-items: stretch; padding: 13svh 1rem 5.2rem; gap: 0.8rem; }
+  .hero { align-content: space-between; justify-items: stretch; padding: 11svh 1rem 5.2rem; gap: 0.8rem; }
   .title { justify-self: center; margin-bottom: auto; }
-  .fire { font-size: min(38vw, 19svh); line-height: 0.82; }
+  .fire { font-size: min(34vw, 14.8svh); line-height: 0.82; }
   .fire__core > span, .fire__flame > span, .fire__ghost > span, .fire__hot > span, .fire__depth > span { display: block; }
-  .fire__gl { left: -30%; width: 160%; top: -45%; height: 150%; }
+  .fire__gl { left: -40%; width: 180%; top: -30%; height: 134%; }
   .title .tape { width: 150vw; margin-left: -75vw; }
   .tape { left: -40%; width: 180%; --tape-h: 34px; }
   .tape--back { top: 17%; rotate: 11deg; }
-  .tape--front { top: 103%; rotate: -5deg; }
-  .hero__facts { justify-content: center; margin-top: 1.8rem; font-size: 1.15rem; letter-spacing: 0.08em; }
+  .tape--front { top: 106%; rotate: -4deg; }
+  .hero__facts { justify-content: center; margin-top: 1.9rem; font-size: 1.15rem; letter-spacing: 0.08em; }
   /* the countdown runs the full width: four big drums */
   .count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .count__cell { padding: 0.6rem 0 0.65rem; background: #07050cd9; }
@@ -553,7 +554,7 @@ body:has(.stage) { overflow: hidden; }
   .radio { font-size: 0.85rem; letter-spacing: 0.08em; }
   .slam span { font-size: 21vw; }
 }
-@media (max-width: 760px) and (max-height: 620px) { .hero { padding-top: 9svh; } .fire { font-size: min(36vw, 19svh); } .hero__facts { margin-top: 1rem; } }
+@media (max-width: 760px) and (max-height: 620px) { .hero { padding-top: 9svh; } .fire { font-size: min(32vw, 12.6svh); } .hero__facts { margin-top: 1.6rem; } }
 
 /* back on Home from another tab: no replay of the opening */
 .stage--again .radio, .stage--again .slam, .stage--again .flash, .stage--again .flare { display: none; }
